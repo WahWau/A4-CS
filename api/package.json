@@ -1,0 +1,21 @@
+{
+  "name": "credinube-api",
+  "version": "1.0.0",
+  "description": "API ficticia de laboratorio (intencionalmente vulnerable). Solo localhost.",
+  "private": true,
+  "type": "commonjs",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test --test-reporter=spec \"test/*.test.js\"",
+    "resumen": "node --test --test-reporter=./test/reporter-resumen.mjs \"test/*.test.js\" || exit 0"
+  },
+  "engines": {
+    "node": ">=22.13"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "helmet": "^8.1.0",
+    "jsonwebtoken": "^9.0.2"
+  }
+}

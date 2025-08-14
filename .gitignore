@@ -1,0 +1,8 @@
+node_modules/
+.terraform/
+.terraform.lock.hcl
+*.tfstate*
+*.tfplan
+infra/sin_nube_override.tf
+api/.env
+*.tar
