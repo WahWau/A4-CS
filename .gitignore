@@ -6,3 +6,6 @@ node_modules/
 infra/sin_nube_override.tf
 api/.env
 *.tar
+
+# Configuración de producción: nunca en Git
+api/config/*.env
