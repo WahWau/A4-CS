@@ -1,0 +1,118 @@
+# Fichas de trabajo · CrediNube II: defender el perímetro · Equipo ___
+
+Integrantes:  A = ______________   B = ______________   C = ______________
+
+Roles como la semana pasada (dueño y revisor por control). Cada ficha responde: **¿Qué estaba mal? · ¿A quién afectaba? · ¿Qué evidencia demuestra que lo corregiste?**
+Guarda capturas y salidas en `evidencias/` con el nombre `F<fase>_<control>_antes|despues` (ejemplo `F3_perfil_antes.png`).
+
+---
+
+## Fase 1 · Infraestructura en la nube (Terraform)
+
+| Control | Dueño · Revisor | ¿Qué estaba mal y dónde? (línea) | ¿Quién podía aprovecharlo? | Evidencia ANTES (Trivy) | ¿Qué agregaste? | Evidencia DESPUÉS | ¿Qué NO cubre? |
+|---|---|---|---|---|---|---|---|
+| 1 · Bucket S3 protegido | | | | | | | |
+| 2 · Permisos mínimos IAM | | | | | | | |
+| 3 · Sin llaves en el código | | | | | | | |
+
+Resultado de `terraform plan` (sin nube): ______ recursos a crear. ¿Por qué cambió el número al agregar controles?
+Hallazgo de Trivy que decidiste **aceptar** y por qué:
+
+---
+
+## Fase 2 · DVWA (lectura de defensas) y ZAP sobre la API
+
+| Módulo DVWA | ¿Qué permite la versión `low`? (con tus palabras) | ¿Qué defensa agrega `impossible`? (línea del código) | ¿Dónde aplicaría esa defensa en CrediNube? |
+|---|---|---|---|
+| CSRF | | | |
+| File Upload | | | |
+| Command Injection | | | |
+
+ZAP con el contrato de la API (`api/openapi.yaml`) y el token de Ana: rutas probadas ____ · alertas (alto / medio / bajo) ____
+¿Qué vio ZAP con el contrato que la semana pasada no veía? ¿Encontró la asignación masiva de `/api/perfil`? ¿Por qué?
+
+---
+
+## Fase 3 · Protección de la API
+
+Resultado inicial de `npm run resumen`: ____ en verde / ____ en rojo.
+
+| Parte | Dueño · Revisor | ¿Qué estaba mal? (línea en app.js) | ¿A quién afectaba? | Evidencia ANTES | ¿Qué cambiaste? | Evidencia DESPUÉS | Commit |
+|---|---|---|---|---|---|---|---|
+| 1 · Permisos de OAuth 2.0 (S16) | | | | | | | |
+| 2 · Asignación masiva (S19) | | | | | | | |
+
+Reto de profundidad (opcional) y su evidencia:
+Resultado final de `npm run resumen`: ____ / 29.
+
+---
+
+## Fase 4 · Secretos en el historial y pipeline de seguridad
+
+| Paso | Dueño · Revisor | Evidencia | ¿Qué demuestra? |
+|---|---|---|---|
+| gitleaks ANTES | | | |
+| Decisión: rotar, reescribir o ambos (justifica) | | | |
+| gitleaks DESPUÉS (con `.gitleaksignore`) | | | |
+| Primera ejecución del pipeline | | | |
+| Rama con una falla a propósito (PR en rojo) | | | |
+| Pipeline en verde | | | |
+
+Una línea de tu `.gitleaksignore` con su motivo:
+¿Por qué las acciones se fijan por SHA y no por `@v7`? Relaciónalo con el incidente de Trivy 0.69.4 (marzo 2026).
+
+---
+
+## Fase 5 · Red segmentada (Packet Tracer)
+
+Tabla de flujos completa (copia aquí la de `red/plan_red.md`):
+
+| # | Origen | Destino | Puerto | ¿Permitir? | ¿Por qué es necesario? |
+|---|---|---|---|---|---|
+| | | | | | |
+
+| Prueba | Resultado ANTES de las ACL | Resultado DESPUÉS | ¿Es lo esperado? |
+|---|---|---|---|
+| Cámara-IoT → PC-Admin (ping) | | | |
+| Cámara-IoT → Servidor-API (443) | | | |
+| Servidor-Web → PC-Admin (ping) | | | |
+| PC-Admin → Servidor-API (web) | | | |
+| PC-Teletrabajo → PC-Admin (por VPN) | | | |
+
+Salida relevante de `show crypto ipsec sa` (contadores encaps/decaps):
+Respuestas a las tres preguntas de la sección 5 del plan de red:
+
+---
+
+## Fase 6 · Perímetro: pfSense, filtrado y Snort
+
+Reglas finales del firewall (copia tu tabla completa de `perimetro/laboratorio_virtual.md`):
+
+| # | Interfaz | Acción | Origen | Destino | Puerto | ¿Por qué? |
+|---|---|---|---|---|---|---|
+| | | | | | | |
+
+| Prueba desde la VM atacante | ANTES (regla temporal any→any) | DESPUÉS | Regla o alerta que lo explica |
+|---|---|---|---|
+| `ping 192.168.10.10` | | | |
+| `nmap -sS -p 1-1000 192.168.10.10` (puertos abiertos) | | | |
+| `nmap -sS -p 1-1000 192.168.56.10` | | | |
+| `curl http://192.168.10.10` | | | |
+| `dig login.credinube-seguro.example @192.168.30.1` | | | |
+
+| `curl "http://192.168.10.10/?consulta=credinube-prueba-dpi"` | | | |
+
+Alertas de Snort (copia 2 o 3 líneas con hora, SID y mensaje):
+Tu regla 3 de Snort (escrita por el equipo) y la prueba que la dispara:
+
+**Inspección de contenido (regla 4, SID 1000004)**
+- ¿Qué parte del contenido activó la alerta?
+- ¿Por qué una regla basada solo en IP y puerto no distingue la petición normal de la que lleva `credinube-prueba-dpi`?
+- Si esa comunicación viajara cifrada con HTTPS, ¿qué podría observar Snort y qué ya no? ¿Dónde tendría que inspeccionarse el contenido?
+¿Por qué un IDS que solo alerta no basta? ¿Y qué riesgo tiene bloquear automáticamente?
+
+---
+
+## Fase 7 · Cierre
+- Matriz de riesgos: `docs/evaluacion_riesgos.md`
+- Reflexión individual: `docs/reflexion_s2.md` (una por integrante)

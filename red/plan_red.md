@@ -1,0 +1,173 @@
+# Red segura de CrediNube · plan y configuración para Packet Tracer
+
+Usa **Cisco Packet Tracer 8.2 o posterior**. Los equipos y las direcciones son ficticios.
+Cuando un comando tenga `____`, completa tú el valor: es parte de lo que se evalúa.
+
+## 1. Topología que vas a construir
+
+```
+                        [ ISP ]  (router 2911 que simula Internet)
+                        /      \
+          203.0.113.0/30        198.51.100.0/30
+                      /          \
+           [ R-Central ]          [ R-Remoto ]  ── LAN 192.168.50.0/24 ── PC-Teletrabajo
+            (2911, router-on-a-stick)  └─ túnel VPN IPsec ─┘
+                  |  troncal 802.1Q
+             [ SW-Central ]  (switch 2960)
+           /        |          \
+   VLAN 10 DMZ   VLAN 20 Interna   VLAN 30 IoT
+   Servidor-API  PC-Admin          Cámara-IoT
+   Servidor-Web  Servidor-BD       Sensor-IoT
+```
+
+## 2. Plan de direccionamiento
+
+| Red | VLAN | Red IP | Puerta de enlace | Equipos |
+|---|---|---|---|---|
+| DMZ | 10 | 192.168.10.0/24 | 192.168.10.1 | Servidor-API .10 · Servidor-Web .11 |
+| Interna | 20 | 192.168.20.0/24 | 192.168.20.1 | PC-Admin .10 · Servidor-BD .20 |
+| IoT | 30 | 192.168.30.0/24 | 192.168.30.1 | Cámara-IoT .10 · Sensor-IoT .11 |
+| Enlace R-Central ↔ ISP | — | 203.0.113.0/30 | — | R-Central .2 · ISP .1 |
+| Enlace R-Remoto ↔ ISP | — | 198.51.100.0/30 | — | R-Remoto .2 · ISP .1 |
+| Teletrabajo | — | 192.168.50.0/24 | 192.168.50.1 | PC-Teletrabajo .10 |
+
+Puertos del switch: Fa0/1–5 → VLAN 10 · Fa0/6–10 → VLAN 20 · Fa0/11–15 → VLAN 30 · Gi0/1 → troncal hacia R-Central (Gi0/0).
+
+## 3. Tabla de flujos permitidos (complétala ANTES de configurar)
+
+Cada fila es una regla. Todo lo que no esté en la tabla se **bloquea** (mínimo privilegio).
+
+| # | Origen | Destino | Protocolo / puerto | ¿Permitir? | ¿Por qué es necesario? |
+|---|---|---|---|---|---|
+| 1 | Interna (20) | DMZ (10) | TCP 22 y 443 | Sí | El equipo de TI administra los servidores |
+| 2 | DMZ: Servidor-API | Interna: Servidor-BD | TCP ____ | | |
+| 3 | DMZ (10) | Interna (20) | Todo lo demás | | |
+| 4 | IoT (30) | Interna (20) | Todo | | |
+| 5 | IoT (30) | DMZ: Servidor-API | TCP 443 | | |
+| 6 | Teletrabajo (VPN) | Interna (20) | Todo | | |
+| 7 | (agrega las que tu equipo considere necesarias) | | | | |
+
+## 4. Configuración paso a paso
+
+### 4.1 Switch SW-Central (modo configuración: `enable` → `configure terminal`)
+
+```
+vlan 10
+ name DMZ
+vlan 20
+ name INTERNA
+vlan 30
+ name IOT
+interface range fa0/1 - 5
+ switchport mode access
+ switchport access vlan 10
+interface range fa0/6 - 10
+ switchport mode access
+ switchport access vlan ____
+interface range fa0/11 - 15
+ switchport mode access
+ switchport access vlan ____
+interface gi0/1
+ switchport mode trunk
+end
+show vlan brief
+```
+
+### 4.2 R-Central: una subinterfaz por VLAN (router-on-a-stick)
+
+```
+interface gi0/0
+ no shutdown
+interface gi0/0.10
+ encapsulation dot1Q 10
+ ip address 192.168.10.1 255.255.255.0
+interface gi0/0.20
+ encapsulation dot1Q 20
+ ip address 192.168.20.1 255.255.255.0
+interface gi0/0.30
+ encapsulation dot1Q ____
+ ip address ____ 255.255.255.0
+interface gi0/1
+ ip address 203.0.113.2 255.255.255.252
+ no shutdown
+ip route 0.0.0.0 0.0.0.0 203.0.113.1
+```
+
+Configura en cada PC y servidor su IP, máscara y puerta de enlace (pestaña Desktop → IP Configuration).
+**Comprueba:** desde PC-Admin, `ping 192.168.10.10` y `ping 192.168.30.10` deben responder. Todavía no hay reglas: todo se comunica con todo. Guarda una captura: es tu evidencia ANTES.
+
+### 4.3 Listas de acceso (ACL): aplica tu tabla de flujos
+
+Una ACL extendida por VLAN, aplicada **de entrada** (`in`) en su subinterfaz. Ejemplo para la VLAN IoT:
+
+```
+ip access-list extended IOT-IN
+ deny ip 192.168.30.0 0.0.0.255 192.168.20.0 0.0.0.255
+ permit tcp 192.168.30.0 0.0.0.255 host 192.168.10.10 eq 443
+ deny ip 192.168.30.0 0.0.0.255 192.168.10.0 0.0.0.255
+ permit ip 192.168.30.0 0.0.0.255 any
+interface gi0/0.30
+ ip access-group IOT-IN in
+```
+
+Escribe tú la ACL `DMZ-IN` (subinterfaz gi0/0.10) según las filas 2 y 3 de tu tabla.
+Recuerda: una ACL se lee de arriba abajo y termina con un `deny` implícito.
+
+**Cuidado:** las ACL extendidas no recuerdan las conexiones. Si bloqueas "DMZ → Interna", también bloqueas las
+**respuestas** de los servidores a PC-Admin. Investiga qué hacen la palabra clave `established` (para TCP) y
+`echo-reply` (para ping) y úsalas para dejar pasar solo las respuestas.
+
+**Comprueba:** desde Cámara-IoT, `ping 192.168.20.10` debe fallar. Desde PC-Admin, la página web del Servidor-API debe abrir. Captura: evidencia DESPUÉS.
+
+### 4.4 ISP (router que simula Internet)
+
+```
+interface gi0/0
+ ip address 203.0.113.1 255.255.255.252
+ no shutdown
+interface gi0/1
+ ip address 198.51.100.1 255.255.255.252
+ no shutdown
+```
+El ISP **no** conoce las redes 192.168.x.x: el tráfico entre sedes solo puede pasar por el túnel.
+
+### 4.5 VPN IPsec entre R-Remoto (teletrabajo) y R-Central
+
+En Packet Tracer, el router 2911 necesita activar su licencia de seguridad (una sola vez en cada router):
+```
+license boot module c2900 technology-package securityk9
+(acepta con yes)
+end
+copy running-config startup-config
+reload
+```
+
+Configuración en **R-Central** (en R-Remoto es simétrica: cambia la IP del par y el orden de las redes):
+```
+crypto isakmp policy 10
+ encryption aes 256
+ hash sha
+ authentication pre-share
+ group 5
+crypto isakmp key CrediNube#VPN2026 address 198.51.100.2
+crypto ipsec transform-set CN-SET esp-aes 256 esp-sha-hmac
+access-list 110 permit ip 192.168.20.0 0.0.0.255 192.168.50.0 0.0.0.255
+crypto map CN-MAP 10 ipsec-isakmp
+ set peer 198.51.100.2
+ set transform-set CN-SET
+ match address 110
+interface gi0/1
+ crypto map CN-MAP
+```
+
+En **R-Remoto**: Gi0/1 = 198.51.100.2/30, Gi0/0 = 192.168.50.1/24, ruta por defecto hacia 198.51.100.1,
+la misma política y llave (con `address 203.0.113.2`), `access-list 110 permit ip 192.168.50.0 0.0.0.255 192.168.20.0 0.0.0.255`
+y `set peer 203.0.113.2`.
+
+**Comprueba:** desde PC-Teletrabajo, `ping 192.168.20.10` (el primer intento puede fallar mientras se arma el túnel).
+Después, en R-Central: `show crypto isakmp sa` y `show crypto ipsec sa`: los contadores `encaps` y `decaps` deben subir.
+
+## 5. Preguntas que debes responder en tu ficha
+- ¿Por qué la API va en la DMZ y la base de datos en la red interna?
+- ¿Qué pasaría si una cámara IoT comprometida estuviera en la misma VLAN que PC-Admin?
+- ¿Qué protege la VPN que no protegen las ACL?

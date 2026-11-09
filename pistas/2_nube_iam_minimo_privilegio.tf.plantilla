@@ -1,0 +1,66 @@
+# =====================================================================
+# CONTROL 2 · Mínimo privilegio (obligatorio) · RETOS opcionales: red y credenciales
+# Control 2: reemplaza en infra/main.tf el aws_iam_policy heredado (haz antes el control 1: usa la llave KMS que crea).
+# Reto de red: reemplaza también el aws_security_group heredado.
+# =====================================================================
+
+# --- CONTROL 2 (obligatorio) · Mínimo privilegio ---------------------
+# Learner Lab restringe IAM: con false, la política se escribe y se revisa, pero no se crea.
+variable "crear_politica_iam" {
+  type    = bool
+  default = false
+}
+
+# PISTA: la API solo necesita LEER y ESCRIBIR archivos de reportes.
+# Investiga los nombres exactos de esas dos acciones en la documentación de S3.
+data "aws_iam_policy_document" "api" {
+  statement {
+    sid       = "LeerEscribirSoloReportes"
+    effect    = "Allow"
+    actions   = ["s3:____", "s3:____"]
+    resources = ["${aws_s3_bucket.respaldos.arn}/____/*"]   # PISTA: solo la carpeta de reportes
+  }
+  statement {
+    sid       = "UsarLlaveDelBucket"
+    effect    = "Allow"
+    actions   = ["kms:____", "kms:____"]   # PISTA: descifrar al leer y generar llave de datos al escribir
+    resources = [aws_kms_key.respaldos.arn]
+  }
+}
+
+resource "aws_iam_policy" "api" {
+  count  = var.crear_politica_iam ? 1 : 0
+  name   = "credinube-api-policy-${var.equipo}"
+  policy = data.aws_iam_policy_document.api.json
+}
+
+# --- RETO OPCIONAL · Red (puerto SSH y API) --------------------------
+variable "cidr_balanceador" {
+  type    = string
+  default = "10.0.1.0/24"   # subred ficticia del balanceador de carga
+}
+
+resource "aws_security_group" "api" {
+  name        = "credinube-api-sg-${var.equipo}"
+  description = "API CrediNube: entrada solo desde el balanceador"
+
+  # PISTA: ¿hace falta una regla para el puerto 22 (SSH) abierta a 0.0.0.0/0? Decide y justifica.
+
+  ingress {
+    description = "____"
+    from_port   = 3000
+    to_port     = 3000
+    protocol    = "tcp"
+    cidr_blocks = [____]        # PISTA: usa la variable de arriba, no 0.0.0.0/0
+  }
+
+  egress {
+    description = "HTTPS saliente (APIs de AWS)"
+    from_port   = ____
+    to_port     = ____
+    protocol    = "tcp"
+    cidr_blocks = ["0.0.0.0/0"] # Sigue siendo un hallazgo: documéntalo en tu ficha
+  }
+}
+
+# --- CONTROL 3 está en la guía: quitar las llaves escritas en el bloque provider ---

@@ -1,0 +1,82 @@
+# =====================================================================
+# CONTROL 1 · Bucket S3 protegido (obligatorio)
+# 1) Copia estos bloques a infra/main.tf, REEMPLAZANDO el recurso aws_s3_bucket heredado.
+# 2) Sustituye cada ____ por el valor correcto. Los comentarios PISTA te orientan.
+# 3) terraform fmt && terraform validate  → si marca error, aún falta un hueco.
+# =====================================================================
+
+resource "aws_s3_bucket" "respaldos" {
+  bucket = "credinube-respaldos-${var.equipo}"
+  # PISTA (H-02): el bucket heredado tenía un argumento acl. En esta versión NO va aquí.
+}
+
+# Control 1 · ACL deshabilitadas: solo las políticas deciden quién accede.
+resource "aws_s3_bucket_ownership_controls" "respaldos" {
+  bucket = aws_s3_bucket.respaldos.id
+  rule {
+    object_ownership = "____"   # PISTA: una de tres opciones; busca la que DESHABILITA las ACL
+  }
+}
+
+# Control 2 · Bloqueo de acceso público (las cuatro opciones).
+resource "aws_s3_bucket_public_access_block" "respaldos" {
+  bucket                  = aws_s3_bucket.respaldos.id
+  block_public_acls       = ____
+  block_public_policy     = ____
+  ignore_public_acls      = ____
+  restrict_public_buckets = ____
+}
+
+# Control 3 · Cifrado con llave propia (KMS) y rotación automática.
+resource "aws_kms_key" "respaldos" {
+  description             = "Cifrado de respaldos CrediNube"
+  enable_key_rotation     = ____
+  deletion_window_in_days = 7
+}
+
+resource "aws_s3_bucket_server_side_encryption_configuration" "respaldos" {
+  bucket = aws_s3_bucket.respaldos.id
+  rule {
+    apply_server_side_encryption_by_default {
+      sse_algorithm     = "____"                  # PISTA: algoritmo para usar KMS
+      kms_master_key_id = aws_kms_key.respaldos.____   # PISTA: atributo que identifica la llave
+    }
+    bucket_key_enabled = true
+  }
+}
+
+# Control 4 · Versionado (recuperar versiones anteriores).
+resource "aws_s3_bucket_versioning" "respaldos" {
+  bucket = aws_s3_bucket.respaldos.id
+  versioning_configuration {
+    status = "____"
+  }
+}
+
+# Control 5 · Solo conexiones cifradas (TLS): se NIEGA todo lo que llegue sin TLS.
+data "aws_iam_policy_document" "solo_tls" {
+  statement {
+    sid     = "DenegarSinTLS"
+    effect  = "____"                     # PISTA: ¿permitir o negar?
+    actions = ["s3:*"]
+    resources = [
+      aws_s3_bucket.respaldos.arn,
+      "${aws_s3_bucket.respaldos.arn}/*",
+    ]
+    principals {
+      type        = "*"
+      identifiers = ["*"]
+    }
+    condition {
+      test     = "Bool"
+      variable = "aws:SecureTransport"
+      values   = ["____"]               # PISTA: ¿cuándo se debe negar?
+    }
+  }
+}
+
+resource "aws_s3_bucket_policy" "respaldos" {
+  bucket     = aws_s3_bucket.respaldos.id
+  policy     = data.aws_iam_policy_document.solo_tls.json
+  depends_on = [aws_s3_bucket_public_access_block.respaldos]
+}

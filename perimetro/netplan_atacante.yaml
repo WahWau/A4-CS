@@ -1,0 +1,14 @@
+# Copia este archivo en la VM "atacante" como /etc/netplan/60-credinube.yaml
+# y ejecuta:  sudo chmod 600 /etc/netplan/60-credinube.yaml && sudo netplan apply
+# Revisa el nombre de tu interfaz con:  ip -br link   (suele ser enp0s3)
+network:
+  version: 2
+  ethernets:
+    enp0s3:
+      dhcp4: false
+      addresses: [192.168.30.50/24]
+      routes:
+        - to: default
+          via: 192.168.30.1
+      nameservers:
+        addresses: [192.168.30.1]

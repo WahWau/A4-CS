@@ -1,0 +1,25 @@
+# DVWA (Damn Vulnerable Web Application) · aplicación intencionalmente vulnerable para practicar.
+# Solo escucha en 127.0.0.1 (tu computadora). Nunca la expongas a la red.
+# Uso:  cd dvwa && podman compose up -d     →  http://127.0.0.1:4280  (admin / password)
+# Mac con chip Apple: si aparece "no matching manifest for linux/arm64", quita el # de las líneas "platform".
+services:
+  dvwa:
+    image: ghcr.io/digininja/dvwa:latest
+    # platform: linux/amd64
+    environment:
+      DB_SERVER: db
+      DEFAULT_SECURITY_LEVEL: low
+    depends_on:
+      - db
+    ports:
+      - "127.0.0.1:4280:80"
+    restart: unless-stopped
+  db:
+    image: docker.io/library/mariadb:10
+    # platform: linux/amd64
+    environment:
+      MYSQL_ROOT_PASSWORD: dvwa
+      MYSQL_DATABASE: dvwa
+      MYSQL_USER: dvwa
+      MYSQL_PASSWORD: p@ssw0rd
+    restart: unless-stopped
