@@ -17,7 +17,7 @@ data "aws_iam_policy_document" "api" {
   statement {
     sid       = "LeerEscribirSoloReportes"
     effect    = "Allow"
-    actions   = ["s3:____", "s3:____"]
+    actions   = ["s3:GetObject", "s3:WriteGetObjectResponse"]
     resources = ["${aws_s3_bucket.respaldos.arn}/____/*"]   # PISTA: solo la carpeta de reportes
   }
   statement {

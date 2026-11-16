@@ -103,17 +103,35 @@ resource "aws_s3_bucket_policy" "respaldos" {
   depends_on = [aws_s3_bucket_public_access_block.respaldos]
 }
 
+# --- CONTROL 2 (obligatorio) · Mínimo privilegio ---------------------
+# Learner Lab restringe IAM: con false, la política se escribe y se revisa, pero no se crea.
+variable "crear_politica_iam" {
+  type    = bool
+  default = false
+}
+
+# PISTA: la API solo necesita LEER y ESCRIBIR archivos de reportes.
+# Investiga los nombres exactos de esas dos acciones en la documentación de S3.
 # --- Permisos para la API --------------------------------------------
+data "aws_iam_policy_document" "api" {
+  statement {
+    sid       = "LeerEscribirSoloReportes"
+    effect    = "Allow"
+    actions   = ["s3:GetObject", "s3:WriteGetObjectResponse"]
+    resources = ["${aws_s3_bucket.respaldos.arn}/reportes/*"]   # PISTA: solo la carpeta de reportes
+  }
+  statement {
+    sid       = "UsarLlaveDelBucket"
+    effect    = "Allow"
+    actions   = ["kms:Decrypt", "kms:CreateKey"]   # PISTA: descifrar al leer y generar llave de datos al escribir
+    resources = [aws_kms_key.respaldos.arn]
+  }
+}
+
 resource "aws_iam_policy" "api" {
-  name = "credinube-api-policy"
-  policy = jsonencode({
-    Version = "2012-10-17"
-    Statement = [{
-      Effect   = "Allow"
-      Action   = "s3:*"
-      Resource = "*"
-    }]
-  })
+  count  = var.crear_politica_iam ? 1 : 0
+  name   = "credinube-api-policy-${var.equipo}"
+  policy = data.aws_iam_policy_document.api.json
 }
 
 # --- Red de la API ---------------------------------------------------
