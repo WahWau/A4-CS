@@ -152,7 +152,7 @@ function createApp() {
 
   // Resumen financiero para aplicaciones. Solo el portal de reportes debería poder leerlo.
   const requiereScope = (permiso) => (req, res, next) => {
-  const permisos = String(req.cliente?.scope || '').split(' ');   // el campo scope separa permisos con espacios
+  const permisos = String(req.cliente?.scope || '').split(',');   // el campo scope separa permisos con espacios
   if (!permisos.includes(permiso)) {
     return res.status(403).json({ error: 'insufficient_scope' });   // 403(Forbidden) autenticado, pero sin permiso
   }
