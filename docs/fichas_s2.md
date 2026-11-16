@@ -24,7 +24,8 @@ Hallazgo de Trivy que decidiste **aceptar** y por qué:
 
 | Módulo DVWA | ¿Qué permite la versión `low`? (con tus palabras) | ¿Qué defensa agrega `impossible`? (línea del código) | ¿Dónde aplicaría esa defensa en CrediNube? |
 |---|---|---|---|
-| CSRF | | | |
+| CSRF | Esta versión permite al usuario cambiar su contraseña en la database. Sin embargo, no tiene ninguna autenticación ni autorización. Sólo que la contraseña  y la confirmación sean correctasy la actualiza en la database. | Impossible revisa cosas como el token (checkToken( ... );), que el usuario que cambia la contraseña sea el dueño de la cuenta y también limpia la entrada para evitar código (stripslashes, escapestring). 
+checkToken( $_REQUEST[ 'user_token' ], $_SESSION[ 'session_token' ], 'index.php' ); | CrediNube es una fintech, por lo que debe proteger la información de sus usuarios. Medidas como estas evitan que terceros modifiquen las cuentas de otros. |
 | File Upload | | | |
 | Command Injection | | | |
 
