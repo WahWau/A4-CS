@@ -16,8 +16,6 @@ terraform {
 
 provider "aws" {
   region     = "us-east-1"
-  access_key = "AKIAEJEMPLOFICTI0001"                       # datos ficticios
-  secret_key = "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEJEMPLOFICTICIO" # datos ficticios
 }
 
 variable "equipo" {
@@ -32,6 +30,7 @@ resource "aws_s3_bucket" "respaldos" {
   tags = {
     Proyecto = "CrediNube"
   }
+}
 # Control 1 · ACL deshabilitadas: solo las políticas deciden quién accede.
   resource "aws_s3_bucket_ownership_controls" "respaldos" {
   bucket = aws_s3_bucket.respaldos.id
@@ -117,13 +116,13 @@ data "aws_iam_policy_document" "api" {
   statement {
     sid       = "LeerEscribirSoloReportes"
     effect    = "Allow"
-    actions   = ["s3:GetObject", "s3:WriteGetObjectResponse"]
+    actions   = ["s3:GetObject", "s3:PutObject"]
     resources = ["${aws_s3_bucket.respaldos.arn}/reportes/*"]   # PISTA: solo la carpeta de reportes
   }
   statement {
     sid       = "UsarLlaveDelBucket"
     effect    = "Allow"
-    actions   = ["kms:Decrypt", "kms:CreateKey"]   # PISTA: descifrar al leer y generar llave de datos al escribir
+    actions   = ["kms:Decrypt", "kms:GenerateDataKey"]   # PISTA: descifrar al leer y generar llave de datos al escribir
     resources = [aws_kms_key.respaldos.arn]
   }
 }
@@ -135,28 +134,30 @@ resource "aws_iam_policy" "api" {
 }
 
 # --- Red de la API ---------------------------------------------------
+
 resource "aws_security_group" "api" {
   name        = "credinube-api-sg"
   description = "SG de la API"
 
-  ingress {
-    from_port   = 22
-    to_port     = 22
-    protocol    = "tcp"
-    cidr_blocks = ["0.0.0.0/0"]
-  }
+# PISTA: ¿hace falta una regla para el puerto 22 (SSH) abierta a 0.0.0.0/0? Decide y justifica.
 
   ingress {
+    description = "TCP localhost para ejecutar aplicaciones y pruebas de API"
     from_port   = 3000
     to_port     = 3000
     protocol    = "tcp"
-    cidr_blocks = ["0.0.0.0/0"]
+    cidr_blocks = [credinube-api-sg]        # PISTA: usa la variable de arriba, no 0.0.0.0/0
   }
 
   egress {
-    from_port   = 0
-    to_port     = 0
-    protocol    = "-1"
-    cidr_blocks = ["0.0.0.0/0"]
+    description = "HTTPS saliente (APIs de AWS)"
+    from_port   = 443
+    to_port     = 443
+    protocol    = "tcp"
+    cidr_blocks = ["0.0.0.0/0"] # Sigue siendo un hallazgo: documéntalo en tu ficha
   }
 }
+
+# --- CONTROL 3 está en la guía: quitar las llaves escritas en el bloque provider ---
+
+
