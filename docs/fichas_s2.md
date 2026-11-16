@@ -36,7 +36,7 @@ ZAP con el contrato de la API (`api/openapi.yaml`) y el token de Ana: rutas prob
 - Alertas de nivel medio: CSP: Directiva Wildcard & CSP: style-src unsafe-inline
 ¿Qué vio ZAP con el contrato que la semana pasada no veía? ¿Encontró la asignación masiva de `/api/perfil`? ¿Por qué?
 Encontró rutas que usualmente no se encuentran sólo navegando (OAuth y rutas de administrador).
-No encontró la asigación
+No encontró la asigación masiva. ZAP no la detectó porque tomó la api y sus argumentos desde la interfaz y al ejecutarlos no hubo error. 
 
 ---
 
