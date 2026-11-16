@@ -16,8 +16,8 @@ terraform {
 
 provider "aws" {
   region     = "us-east-1"
-  access_key = "AKIAEJEMPLOFICTI0001"                       # datos ficticios
-  secret_key = "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEJEMPLOFICTICIO" # datos ficticios
+  access_key = "AKIAEJEMPLOFICTI0001"                       # Clave de ACCESO
+  secret_key = "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEJEMPLOFICTICIO" # Clave SECRETA
 }
 
 variable "equipo" {
@@ -64,13 +64,13 @@ resource "aws_security_group" "api" {
     from_port   = 3000
     to_port     = 3000
     protocol    = "tcp"
-    cidr_blocks = ["0.0.0.0/0"]
+    cidr_blocks = ["0.0.0.0/0"]  //Ingreso desde Anywhere (0.0.0.0)
   }
 
   egress {
     from_port   = 0
     to_port     = 0
     protocol    = "-1"
-    cidr_blocks = ["0.0.0.0/0"]
+    cidr_blocks = ["0.0.0.0/0"]  //Egreso a Anywhere (0.0.0.0)
   }
 }
