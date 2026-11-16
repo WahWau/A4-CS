@@ -144,13 +144,13 @@ variable "cidr_balanceador" {
 resource "aws_security_group" "api" {
   name        = "credinube-api-sg-${var.equipo}"
   description = "API CrediNube: entrada solo desde el balanceador"
-  
+
   ingress {
     description = "TCP localhost para ejecutar aplicaciones y pruebas de API"
     from_port   = 3000
     to_port     = 3000
     protocol    = "tcp"
-    cidr_blocks = [credinube-api-sg]        # PISTA: usa la variable de arriba, no 0.0.0.0/0
+    cidr_blocks = [var.cidr_balanceador]        # PISTA: usa la variable de arriba, no 0.0.0.0/0
   }
 
   egress {
