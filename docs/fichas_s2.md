@@ -1,6 +1,6 @@
 # Fichas de trabajo · CrediNube II: defender el perímetro · Equipo ___
 
-Integrantes:  A = ______________   B = ______________   C = ______________
+Integrantes:  A = Daniella Hernández Hernández   B = Juan Manuel Díaz Rivas   C = Mauricio Hernández Quintanar
 
 Roles como la semana pasada (dueño y revisor por control). Cada ficha responde: **¿Qué estaba mal? · ¿A quién afectaba? · ¿Qué evidencia demuestra que lo corregiste?**
 Guarda capturas y salidas en `evidencias/` con el nombre `F<fase>_<control>_antes|despues` (ejemplo `F3_perfil_antes.png`).
