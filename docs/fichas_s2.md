@@ -32,8 +32,11 @@ la decisión de aceptarlo porque una API puede estar en cualquier lugar, se nece
 | File Upload | Revisa la ruta en donde se sube el archivo, revisa que haya sido subido por HTTP (al llenar el formulario se guarda en una carpeta temporal y el servidor revisa que haya llegado desde la carpeta) usando una ruta que el usuario no conoce. | Revisa el token contra CSRF (línea 5), revisa información del archivo como el tamaño (línea 10), nombre (línea 8), extensión (línea 9), cambia a un nombre aleatorio (para evitar inyección o caracteres especiales) (líneas 19 a 23), quita los metadatos y vuelve a codificar la imagen (líneas 32 a 40). | Durante cualquier subida de archivos como reportes de pacientes o incluso fotos de perfil de las cuentas. |
 | Command Injection | No verifica nada, recibe el comando y según el sistema operativo lo ejecuta. Hay concatenación de parámetros, como si se escribiera el comando directo en la consola. | Valida caracter por caracter dividiendo en octetos (línea 12) y revisando que entre cada uno sólo haya un dígito (líneas 15 a 17); si es una IP válida y limpia, realiza el comando. Busca un formato de respuesta muy específico. | Credinube debe revisar y validar cada campo de input, aunque no utilice directamente la consola de comandos, se deben cuidar las APIs con la misma precisión. |
 
-ZAP con el contrato de la API (`api/openapi.yaml`) y el token de Ana: rutas probadas ____ · alertas (alto / medio / bajo) ____
+ZAP con el contrato de la API (`api/openapi.yaml`) y el token de Ana: rutas probadas ____ · alertas (alto / medio / bajo) 
+- Alertas de nivel medio: CSP: Directiva Wildcard & CSP: style-src unsafe-inline
 ¿Qué vio ZAP con el contrato que la semana pasada no veía? ¿Encontró la asignación masiva de `/api/perfil`? ¿Por qué?
+Encontró rutas que usualmente no se encuentran sólo navegando (OAuth y rutas de administrador).
+No encontró la asigación
 
 ---
 
