@@ -11,12 +11,16 @@ Guarda capturas y salidas en `evidencias/` con el nombre `F<fase>_<control>_ante
 
 | Control | Dueño · Revisor | ¿Qué estaba mal y dónde? (línea) | ¿Quién podía aprovecharlo? | Evidencia ANTES (Trivy) | ¿Qué agregaste? | Evidencia DESPUÉS | ¿Qué NO cubre? |
 |---|---|---|---|---|---|---|---|
-| 1 · Bucket S3 protegido | | | | | | | |
-| 2 · Permisos mínimos IAM | | | | | | | |
-| 3 · Sin llaves en el código | | | | | | | |
+| 1 · Bucket S3 protegido | A · C | Las reglas y permisos del bucket no limitaban a nadie | Cualquiera con la URL (por el permiso de lectura público), líneas 28 a 36 de `main.tf`. | [Evidencia en F1_trivy_antes.txt (líneas 28 a 186)](https://github.com/WahWau/A4-CS/blob/main/evidencias/F1_trivy_antes.txt) | Se agregó un recurso para cifrado de datos, intercambio de ACL por políticas de seguridad, KMS, y bloqueo de acceso público. | [Evidencia en F1_trivy_despues.txt](https://github.com/WahWau/A4-CS/blob/main/evidencias/F1_trivy_despues.txt) | Accesos de APIs y secretos filtrados. Aún no hay auditoría adecuada, la llave KMS no cambia y no protege contra credenciales válidas. |
+| 2 · Permisos mínimos IAM | A · C | La API podía leer, crear, borrar y escribir en todos los buckets S3; incluyendo respaldos. | Cualquier petición de API podía acceder a recursos no intencionados para su modificación o lectura. | [Evidencia en F1_trivy_antes.txt (líneas 324 a 343)](https://github.com/WahWau/A4-CS/blob/main/evidencias/F1_trivy_antes.txt) | Se restringieron las acciones de la API con un documento de políticas y se creó un recurso para generar llaves KMS para cifrar al escribir; también se eliminó el puerto 22 (SSH) | [Evidencia en F1_trivy_despues.txt](https://github.com/WahWau/A4-CS/blob/main/evidencias/F1_trivy_despues.txt) | Filtrado de secretos. La política no se asigna a nadie aún, los reportes se sobreescriben (PutObject), no resuelve autorización dentro de la misma app. |
+| 3 · Sin llaves en el código | A · C | Se utilizaban las claves de acceso de la cuenta de AWS (con todos los recursos de CrediNube dentro) directamente en el archivo `main.tf`; se queedaron almacenadas en el historial de Git, logs y reportes. | Personas con acceso al repositorio, clones y forks. | [Evidencia en F1_secretos_antes.txt](https://github.com/WahWau/A4-CS/blob/main/evidencias/F1_secretos_antes.txt) | Se eliminaron las claves del archivo y se reemplazó el pedazo de bloque provider por un archivo override. | [Evidencia en F1_secretos_despues.txt](https://github.com/WahWau/A4-CS/blob/main/evidencias/F1_secretos_despues.txt) | Las llaves siguen en el historial de GitHub, las credenciales aún no son temporales, los .env aún pueden filtrarse. |
 
-Resultado de `terraform plan` (sin nube): ______ recursos a crear. ¿Por qué cambió el número al agregar controles?
+Resultado de `terraform plan` (sin nube): 8 recursos a crear. ¿Por qué cambió el número al agregar controles?
+El número aumenta por los controles y políticas extra, los pasos que validan y revisan todo.
+
 Hallazgo de Trivy que decidiste **aceptar** y por qué:
+Hay un riesgo de seguridad al permitir el egreso a todas las IPs desde el puerto 443 (HTTPS). Se tomó 
+la decisión de aceptarlo porque una API puede estar en cualquier lugar, se necesita acceso para usarla.
 
 ---
 
