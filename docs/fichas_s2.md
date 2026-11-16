@@ -1,4 +1,4 @@
-# Fichas de trabajo · CrediNube II: defender el perímetro · Equipo ___
+# Fichas de trabajo · CrediNube II: defender el perímetro · Equipo JDM
 
 Integrantes:  A = Daniella Hernández Hernández   B = Juan Manuel Díaz Rivas   C = Mauricio Hernández Quintanar
 
