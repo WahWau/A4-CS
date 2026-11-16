@@ -28,11 +28,79 @@ variable "equipo" {
 # --- Almacenamiento de respaldos de clientes -------------------------
 resource "aws_s3_bucket" "respaldos" {
   bucket = "credinube-respaldos-${var.equipo}"
-  acl    = "public-read"
-
+  
   tags = {
     Proyecto = "CrediNube"
   }
+# Control 1 · ACL deshabilitadas: solo las políticas deciden quién accede.
+  resource "aws_s3_bucket_ownership_controls" "respaldos" {
+  bucket = aws_s3_bucket.respaldos.id
+  rule {
+    object_ownership = "BucketOwnerEnforced"   # PISTA: una de tres (BucketOwnerEnforced,, BucketOwnerPreferred, ObjectWirter); busca la que DESHABILITA las ACL
+  }
+}
+
+# Control 2 · Bloqueo de acceso público (las cuatro opciones).
+resource "aws_s3_bucket_public_access_block" "respaldos" {
+  bucket                  = aws_s3_bucket.respaldos.id
+  block_public_acls       = true
+  block_public_policy     = true
+  ignore_public_acls      = true
+  restrict_public_buckets = true
+}
+
+# Control 3 · Cifrado con llave propia (KMS) y rotación automática.
+resource "aws_kms_key" "respaldos" {
+  description             = "Cifrado de respaldos CrediNube"
+  enable_key_rotation     = true
+  deletion_window_in_days = 7
+}
+
+resource "aws_s3_bucket_server_side_encryption_configuration" "respaldos" {
+  bucket = aws_s3_bucket.respaldos.id
+  rule {
+    apply_server_side_encryption_by_default {
+      sse_algorithm     = "aws:kms"                  # PISTA: algoritmo para usar KMS
+      kms_master_key_id = aws_kms_key.respaldos.arn   # (tmb puede ser .id creo, pero aws recomienda ese) PISTA: atributo que identifica la llave
+    }
+    bucket_key_enabled = true
+  }
+}
+
+# Control 4 · Versionado (recuperar versiones anteriores).
+resource "aws_s3_bucket_versioning" "respaldos" {
+  bucket = aws_s3_bucket.respaldos.id
+  versioning_configuration {
+    status = "Enabled"
+  }
+}
+
+# Control 5 · Solo conexiones cifradas (TLS): se NIEGA todo lo que llegue sin TLS.
+data "aws_iam_policy_document" "solo_tls" {
+  statement {
+    sid     = "DenegarSinTLS"
+    effect  = "Deny"                     # PISTA: ¿permitir o negar?
+    actions = ["s3:*"]
+    resources = [
+      aws_s3_bucket.respaldos.arn,
+      "${aws_s3_bucket.respaldos.arn}/*",
+    ]
+    principals {
+      type        = "*"
+      identifiers = ["*"]
+    }
+    condition {
+      test     = "Bool"
+      variable = "aws:SecureTransport"
+      values   = ["false"]               # PISTA: ¿cuándo se debe negar?
+    }
+  }
+}
+
+resource "aws_s3_bucket_policy" "respaldos" {
+  bucket     = aws_s3_bucket.respaldos.id
+  policy     = data.aws_iam_policy_document.solo_tls.json
+  depends_on = [aws_s3_bucket_public_access_block.respaldos]
 }
 
 # --- Permisos para la API --------------------------------------------
