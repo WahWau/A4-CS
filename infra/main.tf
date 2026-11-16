@@ -135,18 +135,22 @@ resource "aws_iam_policy" "api" {
 
 # --- Red de la API ---------------------------------------------------
 
-resource "aws_security_group" "api" {
-  name        = "credinube-api-sg"
-  description = "SG de la API"
+# --- RETO OPCIONAL · Red (puerto SSH y API) --------------------------
+variable "cidr_balanceador" {
+  type    = string
+  default = "10.0.1.0/24"   # subred ficticia del balanceador de carga
+}
 
-# PISTA: ¿hace falta una regla para el puerto 22 (SSH) abierta a 0.0.0.0/0? Decide y justifica.
+resource "aws_security_group" "api" {
+  name        = "credinube-api-sg-${var.equipo}"
+  description = "API CrediNube: entrada solo desde el balanceador"
 
   ingress {
     description = "TCP localhost para ejecutar aplicaciones y pruebas de API"
     from_port   = 3000
     to_port     = 3000
     protocol    = "tcp"
-    cidr_blocks = [credinube-api-sg]        # PISTA: usa la variable de arriba, no 0.0.0.0/0
+    cidr_blocks = [var.cidr_balanceador]        # PISTA: usa la variable de arriba, no 0.0.0.0/0
   }
 
   egress {
