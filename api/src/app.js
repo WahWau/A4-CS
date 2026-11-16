@@ -151,7 +151,15 @@ function createApp() {
   };
 
   // Resumen financiero para aplicaciones. Solo el portal de reportes debería poder leerlo.
-  app.get('/api/reportes/resumen', autenticarApp, (req, res) => {
+  const requiereScope = (permiso) => (req, res, next) => {
+  const permisos = String(req.cliente?.scope || '').split(' ');   // el campo scope separa permisos con espacios
+  if (!permisos.includes(permiso)) {
+    return res.status(403).json({ error: 'insufficient_scope' });   // 403(Forbidden) autenticado, pero sin permiso
+  }
+  return next();
+  };
+
+  app.get('/api/reportes/resumen', autenticarApp, requiereScope('reportes:read'), (req, res) => {
     const r = db.prepare('SELECT COUNT(*) AS cuentas, SUM(saldo) AS saldo_total FROM cuentas').get();
     res.json({ generado_para: req.cliente.sub, ...r });
   });
@@ -182,13 +190,16 @@ function createApp() {
   });
 
   // La app móvil actualiza el perfil con lo que mande en el cuerpo.
-  app.patch('/api/perfil', autenticar, (req, res) => {
-    const actual = db.prepare('SELECT usuario, rol, correo FROM usuarios WHERE id = ?').get(Number(req.user.sub));
-    const nuevo = { ...actual, ...req.body };
-    db.prepare('UPDATE usuarios SET usuario = ?, rol = ?, correo = ? WHERE id = ?')
-      .run(nuevo.usuario, nuevo.rol, nuevo.correo ?? null, Number(req.user.sub));
-    res.json(db.prepare('SELECT id, usuario, rol, correo FROM usuarios WHERE id = ?').get(Number(req.user.sub)));
-  });
+ const CAMPOS_PERFIL = ['correo'];                          // lo ÚNICO que un cliente puede cambiar
+app.patch('/api/perfil', autenticar, (req, res) => {
+  const cuerpo = req.body && typeof req.body === 'object' ? req.body : {};
+  const extra = Object.keys(cuerpo).filter((k) => !CAMPOS_PERFIL.includes(k));
+  if (extra.length) return res.status(400).json({ error: 'Campos no permitidos', campos: extra }); // Bad Request
+  // Valida el formato del correo antes de guardarlo (investiga una expresión regular razonable)
+  // UPDATE que solo toca la columna permitida
+  db.prepare('UPDATE usuarios SET ____ = ? WHERE id = ?').run(cuerpo.correo, Number(req.user.sub));
+  res.json(db.prepare('SELECT id, usuario, rol, correo FROM usuarios WHERE id = ?').get(Number(req.user.sub)));
+});
 
   app.get('/api/admin/usuarios', autenticar, requiereRol('admin'), (req, res) => {
     // Nunca devolver hashes de contraseña (API3 Broken Object Property Level Authorization).
