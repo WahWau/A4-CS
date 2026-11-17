@@ -1,0 +1,78 @@
+Finding:     access_key = "[1;3;mREDACTED[0m"                    ...
+Secret:      [1;3;mREDACTED[0m
+RuleID:      generic-api-key
+Entropy:     3.646439
+File:        infra/main.tf
+Line:        19
+Commit:      e5d7eface60906197bc7353bd4dd95ddd146970f
+Author:      WahWau
+Email:       mauricio.hdez.quintanar@gmail.com
+Date:        2026-11-16T06:56:19Z
+Fingerprint: e5d7eface60906197bc7353bd4dd95ddd146970f:infra/main.tf:generic-api-key:19
+Link:        https://github.com/WahWau/A4-CS/blob/e5d7eface60906197bc7353bd4dd95ddd146970f/infra/main.tf#L19
+
+Finding:     secret_key = "[1;3;mREDACTED[0m" # Clave SECRETA
+Secret:      [1;3;mREDACTED[0m
+RuleID:      generic-api-key
+Entropy:     4.702747
+File:        infra/main.tf
+Line:        20
+Commit:      e5d7eface60906197bc7353bd4dd95ddd146970f
+Author:      WahWau
+Email:       mauricio.hdez.quintanar@gmail.com
+Date:        2026-11-16T06:56:19Z
+Fingerprint: e5d7eface60906197bc7353bd4dd95ddd146970f:infra/main.tf:generic-api-key:20
+Link:        https://github.com/WahWau/A4-CS/blob/e5d7eface60906197bc7353bd4dd95ddd146970f/infra/main.tf#L20
+
+Finding:     20     secret_key = "[1;3;mREDACTED[0m" # datos ficticios
+Secret:      [1;3;mREDACTED[0m
+RuleID:      generic-api-key
+Entropy:     4.702747
+File:        evidencias/F1_secretos_antes.txt
+Line:        29
+Commit:      694622bc2a7fc42877da11b1984394876fcae368
+Author:      WahWau
+Email:       mauricio.hdez.quintanar@gmail.com
+Date:        2026-11-16T03:48:48Z
+Fingerprint: 694622bc2a7fc42877da11b1984394876fcae368:evidencias/F1_secretos_antes.txt:generic-api-key:29
+Link:        https://github.com/WahWau/A4-CS/blob/694622bc2a7fc42877da11b1984394876fcae368/evidencias/F1_secretos_antes.txt#L29
+
+Finding:     JWT_SECRET=[1;3;mREDACTED[0m
+Secret:      [1;3;mREDACTED[0m
+RuleID:      generic-api-key
+Entropy:     3.951944
+File:        api/config/produccion.env
+Line:        3
+Commit:      dcc59326b95665694745bd15b8eb817f685fdf68
+Author:      Proveedor TI (externo)
+Email:       soporte@proveedor-ti.example
+Date:        2025-08-14T23:42:00Z
+Fingerprint: dcc59326b95665694745bd15b8eb817f685fdf68:api/config/produccion.env:generic-api-key:3
+Link:        https://github.com/WahWau/A4-CS/blob/dcc59326b95665694745bd15b8eb817f685fdf68/api/config/produccion.env#L3
+
+Finding:     access_key = "[1;3;mREDACTED[0m"                    ...
+Secret:      [1;3;mREDACTED[0m
+RuleID:      generic-api-key
+Entropy:     3.646439
+File:        infra/main.tf
+Line:        19
+Commit:      dcc59326b95665694745bd15b8eb817f685fdf68
+Author:      Proveedor TI (externo)
+Email:       soporte@proveedor-ti.example
+Date:        2025-08-14T23:42:00Z
+Fingerprint: dcc59326b95665694745bd15b8eb817f685fdf68:infra/main.tf:generic-api-key:19
+Link:        https://github.com/WahWau/A4-CS/blob/dcc59326b95665694745bd15b8eb817f685fdf68/infra/main.tf#L19
+
+Finding:     secret_key = "[1;3;mREDACTED[0m" # datos ficticios
+Secret:      [1;3;mREDACTED[0m
+RuleID:      generic-api-key
+Entropy:     4.702747
+File:        infra/main.tf
+Line:        20
+Commit:      dcc59326b95665694745bd15b8eb817f685fdf68
+Author:      Proveedor TI (externo)
+Email:       soporte@proveedor-ti.example
+Date:        2025-08-14T23:42:00Z
+Fingerprint: dcc59326b95665694745bd15b8eb817f685fdf68:infra/main.tf:generic-api-key:20
+Link:        https://github.com/WahWau/A4-CS/blob/dcc59326b95665694745bd15b8eb817f685fdf68/infra/main.tf#L20
+
