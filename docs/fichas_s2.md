@@ -11,12 +11,16 @@ Guarda capturas y salidas en `evidencias/` con el nombre `F<fase>_<control>_ante
 
 | Control | Dueño · Revisor | ¿Qué estaba mal y dónde? (línea) | ¿Quién podía aprovecharlo? | Evidencia ANTES (Trivy) | ¿Qué agregaste? | Evidencia DESPUÉS | ¿Qué NO cubre? |
 |---|---|---|---|---|---|---|---|
-| 1 · Bucket S3 protegido | | | | | | | |
-| 2 · Permisos mínimos IAM | | | | | | | |
-| 3 · Sin llaves en el código | | | | | | | |
+| 1 · Bucket S3 protegido | A · C | Las reglas y permisos del bucket no limitaban a nadie | Cualquiera con la URL (por el permiso de lectura público), líneas 28 a 36 de `main.tf`. | [Evidencia en F1_trivy_antes.txt (líneas 28 a 186)](https://github.com/WahWau/A4-CS/blob/main/evidencias/F1_trivy_antes.txt) | Se agregó un recurso para cifrado de datos, intercambio de ACL por políticas de seguridad, KMS, y bloqueo de acceso público. | [Evidencia en F1_trivy_despues.txt](https://github.com/WahWau/A4-CS/blob/main/evidencias/F1_trivy_despues.txt) | Accesos de APIs y secretos filtrados. Aún no hay auditoría adecuada, la llave KMS no cambia y no protege contra credenciales válidas. |
+| 2 · Permisos mínimos IAM | A · C | La API podía leer, crear, borrar y escribir en todos los buckets S3; incluyendo respaldos. | Cualquier petición de API podía acceder a recursos no intencionados para su modificación o lectura. | [Evidencia en F1_trivy_antes.txt (líneas 324 a 343)](https://github.com/WahWau/A4-CS/blob/main/evidencias/F1_trivy_antes.txt) | Se restringieron las acciones de la API con un documento de políticas y se creó un recurso para generar llaves KMS para cifrar al escribir; también se eliminó el puerto 22 (SSH) | [Evidencia en F1_trivy_despues.txt](https://github.com/WahWau/A4-CS/blob/main/evidencias/F1_trivy_despues.txt) | Filtrado de secretos. La política no se asigna a nadie aún, los reportes se sobreescriben (PutObject), no resuelve autorización dentro de la misma app. |
+| 3 · Sin llaves en el código | A · C | Se utilizaban las claves de acceso de la cuenta de AWS (con todos los recursos de CrediNube dentro) directamente en el archivo `main.tf`; se queedaron almacenadas en el historial de Git, logs y reportes. | Personas con acceso al repositorio, clones y forks. | [Evidencia en F1_secretos_antes.txt](https://github.com/WahWau/A4-CS/blob/main/evidencias/F1_secretos_antes.txt) | Se eliminaron las claves del archivo y se reemplazó el pedazo de bloque provider por un archivo override. | [Evidencia en F1_secretos_despues.txt](https://github.com/WahWau/A4-CS/blob/main/evidencias/F1_secretos_despues.txt) | Las llaves siguen en el historial de GitHub, las credenciales aún no son temporales, los .env aún pueden filtrarse. |
 
-Resultado de `terraform plan` (sin nube): ______ recursos a crear. ¿Por qué cambió el número al agregar controles?
+Resultado de `terraform plan` (sin nube): 8 recursos a crear. ¿Por qué cambió el número al agregar controles?
+El número aumenta por los controles y políticas extra, los pasos que validan y revisan todo.
+
 Hallazgo de Trivy que decidiste **aceptar** y por qué:
+Hay un riesgo de seguridad al permitir el egreso a todas las IPs desde el puerto 443 (HTTPS). Se tomó 
+la decisión de aceptarlo porque una API puede estar en cualquier lugar, se necesita acceso para usarla.
 
 ---
 
@@ -24,12 +28,15 @@ Hallazgo de Trivy que decidiste **aceptar** y por qué:
 
 | Módulo DVWA | ¿Qué permite la versión `low`? (con tus palabras) | ¿Qué defensa agrega `impossible`? (línea del código) | ¿Dónde aplicaría esa defensa en CrediNube? |
 |---|---|---|---|
-| CSRF | Esta versión permite al usuario cambiar su contraseña en la database. Sin embargo, no tiene ninguna autenticación ni autorización. Sólo que la contraseña  y la confirmación sean correctasy la actualiza en la database. | Impossible revisa cosas como el token (checkToken( ... );), que el usuario que cambia la contraseña sea el dueño de la cuenta y también limpia la entrada para evitar código (stripslashes, escapestring).  | CrediNube es una fintech, por lo que debe proteger la información de sus usuarios. Medidas como estas evitan que terceros modifiquen las cuentas de otros. |
-| File Upload | | | |
-| Command Injection | | | |
+| CSRF | Esta versión permite al usuario cambiar su contraseña en la database. Sin embargo, no tiene ninguna autenticación ni autorización. Sólo que la contraseña  y la confirmación sean correctas y la actualiza en la database. | Impossible revisa cosas como el token `checkToken( ... );` (línea 5), que el usuario que cambia la contraseña sea el dueño de la cuenta y también limpia la entrada para evitar código `stripslashes, escapestring` (líneas 13,27 y 14, 28).  | CrediNube es una fintech, por lo que debe proteger la información de sus usuarios. Medidas como estas evitan que terceros modifiquen las cuentas de otros. |
+| File Upload | Revisa la ruta en donde se sube el archivo, revisa que haya sido subido por HTTP (al llenar el formulario se guarda en una carpeta temporal y el servidor revisa que haya llegado desde la carpeta) usando una ruta que el usuario no conoce. | Revisa el token contra CSRF (línea 5), revisa información del archivo como el tamaño (línea 10), nombre (línea 8), extensión (línea 9), cambia a un nombre aleatorio (para evitar inyección o caracteres especiales) (líneas 19 a 23), quita los metadatos y vuelve a codificar la imagen (líneas 32 a 40). | Durante cualquier subida de archivos como reportes de pacientes o incluso fotos de perfil de las cuentas. |
+| Command Injection | No verifica nada, recibe el comando y según el sistema operativo lo ejecuta. Hay concatenación de parámetros, como si se escribiera el comando directo en la consola. | Valida caracter por caracter dividiendo en octetos (línea 12) y revisando que entre cada uno sólo haya un dígito (líneas 15 a 17); si es una IP válida y limpia, realiza el comando. Busca un formato de respuesta muy específico. | Credinube debe revisar y validar cada campo de input, aunque no utilice directamente la consola de comandos, se deben cuidar las APIs con la misma precisión. |
 
-ZAP con el contrato de la API (`api/openapi.yaml`) y el token de Ana: rutas probadas ____ · alertas (alto / medio / bajo) ____
+ZAP con el contrato de la API (`api/openapi.yaml`) y el token de Ana: rutas probadas ____ · alertas (alto / medio / bajo) 
+- Alertas de nivel medio: CSP: Directiva Wildcard & CSP: style-src unsafe-inline
 ¿Qué vio ZAP con el contrato que la semana pasada no veía? ¿Encontró la asignación masiva de `/api/perfil`? ¿Por qué?
+Encontró rutas que usualmente no se encuentran sólo navegando (OAuth y rutas de administrador).
+No encontró la asigación masiva. ZAP no la detectó porque tomó la api y sus argumentos desde la interfaz y al ejecutarlos no hubo error. 
 
 ---
 
