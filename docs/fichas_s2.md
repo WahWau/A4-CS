@@ -42,15 +42,15 @@ No encontró la asigación masiva. ZAP no la detectó porque tomó la api y sus 
 
 ## Fase 3 · Protección de la API
 
-Resultado inicial de `npm run resumen`: ____ en verde / ____ en rojo.
+Resultado inicial de `npm run resumen`: 27 en verde / 2 en rojo.
 
 | Parte | Dueño · Revisor | ¿Qué estaba mal? (línea en app.js) | ¿A quién afectaba? | Evidencia ANTES | ¿Qué cambiaste? | Evidencia DESPUÉS | Commit |
 |---|---|---|---|---|---|---|---|
-| 1 · Permisos de OAuth 2.0 (S16) | | | | | | | |
-| 2 · Asignación masiva (S19) | | | | | | | |
+| 1 · Permisos de OAuth 2.0 (S16) | C · A | [S16] La función para acceder a los reportes no validaba que el usuario tuviera permiso de lectura, todos podían leer (línea 154 a 157) | Cualquier usuario cuya información se reflejara en los reporets | [evidencias/F3_reportes_antes.png](https://github.com/WahWau/A4-CS/blob/main/evidencias/F3_reportes_antes.png) | Se creó una función (requiereScope) y se añadió como parámetro en el endpoint GET api/reportes/resumen | [evidencias/F3_reportes_despues.png](https://github.com/WahWau/A4-CS/blob/main/evidencias/F3_reportes_despues.png) | [cda9fc9](https://github.com/WahWau/A4-CS/commit/cda9fc9c4782126f29ea920d127efc611c9844e8) |
+| 2 · Asignación masiva (S19) | C · A | [S19] La actualización de correo no validaba los parámetros de la solicitud, se podían modificar atributos como rol (línea 184 a 191) | A los administradores del sistema, cualquier usuario podía asignarse el rol de admin y modificar los datos. | [evidencias/F3_pefil_antes.png](https://github.com/WahWau/A4-CS/blob/main/evidencias/F3_pefil_antes.png) | Se agregó una constante de campos válidos (correo) para validar los datos de la solicitud, una validación de correo con expresión regular y una actualización parcial del objeto (sólo la columna de correo). | [evidencias/F3_perfil_despues.png](https://github.com/WahWau/A4-CS/blob/main/evidencias/F3_perfil_despues.png) | [1280cd3](https://github.com/WahWau/A4-CS/commit/1280cd30e979a679821f6c477c3a47d16fe69d0d) |
 
 Reto de profundidad (opcional) y su evidencia:
-Resultado final de `npm run resumen`: ____ / 29.
+Resultado final de `npm run resumen`: 29 / 29.
 
 ---
 
