@@ -42,6 +42,8 @@ jobs:
           tar xzf trivy.tgz trivy && sudo mv trivy /usr/local/bin/
 
       - name: Revisar Terraform (falla con hallazgos HIGH o CRITICAL)
+        # Solo HIGH y CRITICAL bloquean la integración.
+        # Trivy también lee .trivyignore, donde está documentada la excepción temporal AWS-0104.
         run: trivy config --exit-code 1 --severity HIGH,CRITICAL infra/
 
       # ---------- 3 · Secretos en todo el historial de Git ----------
