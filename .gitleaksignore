@@ -1,6 +1,27 @@
-dcc59326b95665694745bd15b8eb817f685fdf68:infra/main.tf:generic-api-key:20 // Secreto heredado
-dcc59326b95665694745bd15b8eb817f685fdf68:infra/main.tf:generic-api-key:19 // Secreto heredado
-dcc59326b95665694745bd15b8eb817f685fdf68:api/config/produccion.env:generic-api-key:3 // Archivo heredado que usaba los secretos
-694622bc2a7fc42877da11b1984394876fcae368:evidencias/F1_secretos_antes.txt:generic-api-key:29 // Escaneo inicial de secretos
-e5d7eface60906197bc7353bd4dd95ddd146970f:infra/main.tf:generic-api-key:20 // Secretos en el historial. Secreto real rotado
-e5d7eface60906197bc7353bd4dd95ddd146970f:infra/main.tf:generic-api-key:19 // Secretos en el historial. Secreto real rotado :D
+#Secreto heredado
+dcc59326b95665694745bd15b8eb817f685fdf68:infra/main.tf:generic-api-key:20 
+#Secreto heredado
+dcc59326b95665694745bd15b8eb817f685fdf68:infra/main.tf:generic-api-key:19 
+
+#Archivo heredado que usaba los secretos
+dcc59326b95665694745bd15b8eb817f685fdf68:api/config/produccion.env:generic-api-key:3 
+
+# Escaneo inicial de secretos
+694622bc2a7fc42877da11b1984394876fcae368:evidencias/F1_secretos_antes.txt:generic-api-key:29 
+
+# Secretos en el historial. Secreto real rotado
+e5d7eface60906197bc7353bd4dd95ddd146970f:infra/main.tf:generic-api-key:20 
+e5d7eface60906197bc7353bd4dd95ddd146970f:infra/main.tf:generic-api-key:19
+
+
+
+
+
+
+
+
+
+
+
+
+
