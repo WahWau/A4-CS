@@ -82,20 +82,38 @@ El ataque de marzo reemplazó un commit original por uno malicioso, modificando 
 
 Tabla de flujos completa (copia aquí la de `red/plan_red.md`):
 
-| # | Origen | Destino | Puerto | ¿Permitir? | ¿Por qué es necesario? |
-|---|---|---|---|---|---|
-| | | | | | |
+| #   | Origen            | Destino              | Protocolo / puerto                                    | ¿Permitir? | ¿Por qué es necesario?                                                                                                        |
+| --- | ----------------- | -------------------- | ----------------------------------------------------- | ---------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| 1   | Interna (20)      | DMZ (10)             | TCP 22 y, 80 (`PUERTOS_ADMIN` en pfSense) y 443       | Sí         | El equipo de TI administra los servidores                                                                                     |
+| 2   | DMZ: Servidor-API | Interna: Servidor-BD | TCP 3306 (SQL)                                        | Sí         | La API necesita acceder  a la base de datos por su puerto para realizar operaciones CRUD.                                     |
+| 3   | DMZ (10)          | Interna (20)         | Todo lo demás                                         | No         | Es peligroso que la zona desmilitarizada acceda a todos los recursos internos como la base de datos. Para eso está la API     |
+| 4   | IoT (30)          | Interna (20)         | Todo                                                  | No         | Para que al ocurrir incidentes, como la cámara comprometida de la zona IoT, el atacante no pueda acceder a todos los recursos |
+| 5   | IoT (30)          | DMZ: Servidor-API    | TCP 443                                               | Sí         | Los datos de IoT se almacenan a través de la API, nunca de forma directa al servidor con la DB.                               |
+| 6   | Teletrabajo (VPN) | Interna: Servidor-BD | TCP 3306 (SQL)                                        | No         | Los empleados no necesitan acceder a la base de datos directamente.                                                           |
+| 7   | Teletrabajo (VPN) | Interna: PC-admin    | TCP 22                                                | Sí         | Los empleados acceden                                                                                                         |
+| 8   | Teletrabajo (VPN) | DMZ (10)             | Todo                                                  | No         | El túnel no llega a la DMZ porque no lo necesita.                                                                             |
+| 9   | Exterior          | DMZ: Servidor-Web    | TCP 443, 80 (no simulable en Cisco Packet Tracer), 53 | Sí         | Usuarios y clientes pueden acceder al servicio web.                                                                           |
+Se omitieron algunas reglas de pfSense (de net a address) que controlan acceso desde la red a servicios internos.
 
-| Prueba | Resultado ANTES de las ACL | Resultado DESPUÉS | ¿Es lo esperado? |
-|---|---|---|---|
-| Cámara-IoT → PC-Admin (ping) | | | |
-| Cámara-IoT → Servidor-API (443) | | | |
-| Servidor-Web → PC-Admin (ping) | | | |
-| PC-Admin → Servidor-API (web) | | | |
-| PC-Teletrabajo → PC-Admin (por VPN) | | | |
+| Prueba                              | Resultado ANTES de las ACL | Resultado DESPUÉS | ¿Es lo esperado? |
+| ----------------------------------- | -------------------------- | ----------------- | ---------------- |
+| Cámara-IoT → PC-Admin (ping)        |                            |                   |                  |
+| Cámara-IoT → Servidor-API (443)     |                            |                   |                  |
+| Servidor-Web → PC-Admin (ping)      |                            |                   |                  |
+| PC-Admin → Servidor-API (web)       |                            |                   |                  |
+| PC-Teletrabajo → PC-Admin (por VPN) |                            |                   |                  |
 
 Salida relevante de `show crypto ipsec sa` (contadores encaps/decaps):
+
 Respuestas a las tres preguntas de la sección 5 del plan de red:
+- ¿Por qué la API va en la DMZ y la base de datos en la red interna?
+La API necesita una conexión a internet activa, la base de datos no. El impacto de un ataque puede mitigarse segmentando las redes y separando por nivel de confidencialidad; la API, por ejemplo, funciona a través del servicio web con roles y permisos definidos.
+
+- ¿Qué pasaría si una cámara IoT comprometida estuviera en la misma VLAN que PC-Admin?
+Un atacante podría navegar por la red hasta encontrar el recurso que busca. Separar la red ayuda a prevenir un avance horizontal por los equipos.
+
+- ¿Qué protege la VPN que no protegen las ACL?
+Los ACL pueden denegar entradas, las VPN sólo permiten y cifran los datos.
 
 ---
 
