@@ -190,24 +190,14 @@ function createApp() {
   });
 
   // La app móvil actualiza el perfil con lo que mande en el cuerpo.
- const CAMPOS_PERFIL = ['correo'];                          // lo ÚNICO que un cliente puede cambiar
-app.patch('/api/perfil', autenticar, (req, res) => {
-  const cuerpo = req.body && typeof req.body === 'object' ? req.body : {};
- // const extra = Object.keys(cuerpo).filter((k) => !CAMPOS_PERFIL.includes(k));
-  //if (extra.length) return res.status(400).json({ error: 'Campos no permitidos', campos: extra }); // Bad Request
-
-  const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
-
-  const correoLimpio = cuerpo.correo.trim().toLowerCase();
-  if (!emailRegex.test(correoLimpio)) {
-    return res.status(400).json({ error: 'Formato de correo inválido' });
-  }
-  // Valida el formato del correo antes de guardarlo (investiga una expresión regular razonable)
-
-  // UPDATE que solo toca la columna permitida
-  db.prepare('UPDATE usuarios SET usuario = ?, rol = ?, correo = ? WHERE id = ?').run(correoLimpio, Number(req.user.sub));
-  res.json(db.prepare('SELECT id, usuario, rol, correo FROM usuarios WHERE id = ?').get(Number(req.user.sub)));
-});
+ //const CAMPOS_PERFIL = ['correo'];                          // lo ÚNICO que un cliente puede cambiar
+  app.patch('/api/perfil', autenticar, (req, res) => {
+    const actual = db.prepare('SELECT usuario, rol, correo FROM usuarios WHERE id = ?').get(Number(req.user.sub));
+    const nuevo = { ...actual, ...req.body };
+    db.prepare('UPDATE usuarios SET usuario = ?, rol = ?, correo = ? WHERE id = ?')
+      .run(nuevo.usuario, nuevo.rol, nuevo.correo ?? null, Number(req.user.sub));
+    res.json(db.prepare('SELECT id, usuario, rol, correo FROM usuarios WHERE id = ?').get(Number(req.user.sub)));
+  });
 
   app.get('/api/admin/usuarios', autenticar, requiereRol('admin'), (req, res) => {
     // Nunca devolver hashes de contraseña (API3 Broken Object Property Level Authorization).
