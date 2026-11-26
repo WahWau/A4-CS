@@ -93,6 +93,7 @@ Tabla de flujos completa (copia aquí la de `red/plan_red.md`):
 | 7   | Teletrabajo (VPN) | Interna: PC-admin    | TCP 22                                                | Sí         | Los empleados acceden                                                                                                         |
 | 8   | Teletrabajo (VPN) | DMZ (10)             | Todo                                                  | No         | El túnel no llega a la DMZ porque no lo necesita.                                                                             |
 | 9   | Exterior          | DMZ: Servidor-Web    | TCP 443, 80 (no simulable en Cisco Packet Tracer), 53 | Sí         | Usuarios y clientes pueden acceder al servicio web.                                                                           |
+
 Se omitieron algunas reglas de pfSense (de net a address) que controlan acceso desde la red a servicios internos.
 
 | Prueba                              | Resultado ANTES de las ACL | Resultado DESPUÉS | ¿Es lo esperado? |
