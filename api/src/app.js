@@ -193,8 +193,8 @@ function createApp() {
  const CAMPOS_PERFIL = ['correo'];                          // lo ÚNICO que un cliente puede cambiar
 app.patch('/api/perfil', autenticar, (req, res) => {
   const cuerpo = req.body && typeof req.body === 'object' ? req.body : {};
-  const extra = Object.keys(cuerpo).filter((k) => !CAMPOS_PERFIL.includes(k));
-  if (extra.length) return res.status(400).json({ error: 'Campos no permitidos', campos: extra }); // Bad Request
+ // const extra = Object.keys(cuerpo).filter((k) => !CAMPOS_PERFIL.includes(k));
+  //if (extra.length) return res.status(400).json({ error: 'Campos no permitidos', campos: extra }); // Bad Request
 
   const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
 
@@ -205,7 +205,7 @@ app.patch('/api/perfil', autenticar, (req, res) => {
   // Valida el formato del correo antes de guardarlo (investiga una expresión regular razonable)
 
   // UPDATE que solo toca la columna permitida
-  db.prepare('UPDATE usuarios SET correo = ? WHERE id = ?').run(correoLimpio, Number(req.user.sub));
+  db.prepare('UPDATE usuarios SET usuario = ?, rol = ?, correo = ? WHERE id = ?').run(correoLimpio, Number(req.user.sub));
   res.json(db.prepare('SELECT id, usuario, rol, correo FROM usuarios WHERE id = ?').get(Number(req.user.sub)));
 });
 
