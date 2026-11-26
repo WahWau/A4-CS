@@ -58,15 +58,23 @@ Resultado final de `npm run resumen`: 29 / 29.
 
 | Paso | Dueño · Revisor | Evidencia | ¿Qué demuestra? |
 |---|---|---|---|
-| gitleaks ANTES | | | |
-| Decisión: rotar, reescribir o ambos (justifica) | | | |
-| gitleaks DESPUÉS (con `.gitleaksignore`) | | | |
-| Primera ejecución del pipeline | | | |
-| Rama con una falla a propósito (PR en rojo) | | | |
-| Pipeline en verde | | | |
+| gitleaks ANTES | C · A | [evidencias/F4_gitleaks_antes.txt](https://github.com/WahWau/A4-CS/blob/main/evidencias/F4_gitleaks_antes.txt) | Algunos secretos fueron filtrados a lo largo de los commits. |
+| Decisión: rotar, reescribir o ambos (justifica) | C · A | [.gitleaksignore](https://github.com/WahWau/A4-CS/blob/main/.gitleaksignore) | Decidimos rotar los secretos para no modificar el historial de GitHub, porque hacerlo puede romper el historial de versiones. De acuerdo con esta decisión, creamos un archivo .gitleaksignore para evitar falsos de secretos desactualizados. |
+| gitleaks DESPUÉS (con `.gitleaksignore`) | C · A | [evidencias/F4_gitleaks_despues.txt](https://github.com/WahWau/A4-CS/blob/main/evidencias/F4_gitleaks_despues.txt) | Después de todas las modificaciones a los archivos, no hay secretos expuestos. |
+| Primera ejecución del pipeline | B · C | [Summary del Action (Material de la práctica CrediNube II #1)](https://github.com/WahWau/A4-CS/actions/runs/43776030296) | El repositorio se creó con un pipeline incompleto y test fallidos. |
+| Rama con una falla a propósito (PR en rojo) | A · B, C | [Summary del Action (test: regresa a versión inicial de api/perfiles #28)](https://github.com/WahWau/A4-CS/actions/runs/45726429352) | El pipeline se terminó en el paso 4; el test S19 (un cliente NO puede cambiar su propio rol desde /api/perfil) falló. La pipeline funciona. |
+| Pipeline en verde | A, B · C | [Summary del Action (Merge pull request #1 from WahWau/prueba-pipeline #26)](https://github.com/WahWau/A4-CS/actions/runs/45724075656) | Tras corregir los archivos y pasar las pruebas, el pipeline sale en verde. Todo está bien :D |
 
 Una línea de tu `.gitleaksignore` con su motivo:
+```
+#Secreto heredado
+dcc59326b95665694745bd15b8eb817f685fdf68:infra/main.tf:generic-api-key:20 
+```
+Eliminar el secreto desactualizado en futuras revisiones.
+
+
 ¿Por qué las acciones se fijan por SHA y no por `@v7`? Relaciónalo con el incidente de Trivy 0.69.4 (marzo 2026).
+El ataque de marzo reemplazó un commit original por uno malicioso, modificando y publicando una versión que robaba información. Para evitar descargar una imagen o utilizar un lanzamiento modificado, es mejor utilizar el valor del Hash.
 
 ---
 
