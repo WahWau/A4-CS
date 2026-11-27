@@ -161,9 +161,17 @@ Los ACL pueden denegar entradas, las VPN sólo permiten y cifran los datos.
 
 Reglas finales del firewall (copia tu tabla completa de `perimetro/laboratorio_virtual.md`):
 
-| # | Interfaz | Acción | Origen | Destino | Puerto | ¿Por qué? |
-|---|---|---|---|---|---|---|
-| | | | | | | |
+| #   | Interfaz                              | Acción | Protocolo | Origen  | Destino       | Puerto      | ¿Por qué?                                        |
+| --- | ------------------------------------- | ------ | --------- | ------- | ------------- | ----------- | ------------------------------------------------ |
+| 1   | IOT                                   | Block  | any       | IOT net | LAN net       | any         | IoT es de baja confianza: nunca a la red interna |
+| 2   | IOT                                   | Pass   | TCP       | IOT net | 192.168.10.10 | 443         | Para que IOT envíe información a un servicio.    |
+| 3   | IOT                                   | Block  | any       | IOT net | DMZ net       | any         | Dispositivos IOT no deberían enviar nada a DMZ   |
+| 4   | IOT                                   | Pass   | TCP/UDP   | IOT net | IOT address   | 53 (DNS)    | Que el resolver de pfSense filtre dominios       |
+| 5   | DMZ                                   | Block  | any       | DMZ net | LAN net       | any         | Los atacantes no deben entrar a la red interna   |
+| 6   | DMZ                                   | Pass   | TCP/UDP   | DMZ net | any           | 53, 80, 443 | Actualizaciones del servidor                     |
+| 7   | LAN                                   | Pass   | TCP       | LAN net | DMZ net       | 22, 80      | Admins entran usando SSH/HTTP al servidor        |
+| 8   | DMZ                                   | Pass   | TCP       | DMZ net | LAN net       | 3306(MySQL) | Servicio web usa una API para acceder a la DB    |
+| 9   | DMZ                                   | Pass   | TCP       | Any     | DMZ (servidor)| 443, 80, 53 | Los clientes acceden al servicio web             |
 
 | Prueba desde la VM atacante | ANTES (regla temporal any→any) | DESPUÉS | Regla o alerta que lo explica |
 |---|---|---|---|
