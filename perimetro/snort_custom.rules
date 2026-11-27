@@ -4,11 +4,28 @@
 
 # Regla 1 · Escaneo de puertos con paquetes SYN hacia la DMZ.
 # Dispara si una misma IP envía más de 20 SYN en 10 segundos.
-alert tcp $HOME_NET any -> 192.168.10.0/24 any (msg:"CrediNube - posible escaneo SYN desde IoT"; flags:S; detection_filter:track by_src, count 20, seconds 10; classtype:attempted-recon; sid:1000001; rev:1;)
+
+alert tcp $HOME_NET any -> 192.168.10.0/24 any 
+(
+    msg:"CrediNube - posible escaneo SYN desde IoT";
+    flags:S;
+    detection_filter:track by_src, count 20, seconds 10;
+    classtype:attempted-recon;
+    sid:1000001; rev:1;
+)
 
 # Regla 2 · Barrido de ping (descubrimiento de equipos).
 # Completa: protocolo, tipo ICMP de "echo request" y umbral (más de 5 en 10 s).
-alert ____ $HOME_NET any -> any any (msg:"CrediNube - barrido ICMP desde IoT"; itype:____; detection_filter:track by_src, count ____, seconds 10; classtype:attempted-recon; sid:1000002; rev:1;)
+
+alert ____ $HOME_NET any -> any any
+(
+    msg:"CrediNube - barrido ICMP desde IoT";
+    itype:8;
+    detection_filter:track by_src, count ____, seconds 10;
+    classtype:attempted-recon;
+    sid:1000002;
+    rev:1;
+)
 
 # Regla 3 (tu equipo) · Detecta un intento de conexión SSH (puerto 22) desde IoT hacia la red interna 192.168.56.0/24.
 # Escríbela tú. Usa sid:1000003.
@@ -16,4 +33,13 @@ alert ____ $HOME_NET any -> any any (msg:"CrediNube - barrido ICMP desde IoT"; i
 # Regla 4 · Inspección de contenido (DPI). Detecta una cadena ficticia DENTRO de la petición HTTP
 # hacia el servidor de la DMZ, sin importar la IP de origen ni el puerto.
 # Completa: protocolo, puerto del servidor web y la cadena exacta que debe buscar.
-alert ____ $HOME_NET any -> 192.168.10.10 ____ (msg:"CrediNube - prueba DPI en contenido HTTP"; flow:to_server,established; content:"____"; nocase; classtype:policy-violation; sid:1000004; rev:1;)
+
+alert ____ $HOME_NET any -> 192.168.10.10 ____ 
+(
+    msg:"CrediNube - prueba DPI en contenido HTTP"; 
+    flow:to_server,established;
+    content:"____",nocase;
+    classtype:policy-violation;
+    sid:1000004;
+    rev:1;
+)
