@@ -22,14 +22,14 @@ Cuando un comando tenga `____`, completa tú el valor: es parte de lo que se eva
 
 ## 2. Plan de direccionamiento
 
-| Red | VLAN | Red IP | Puerta de enlace | Equipos |
-|---|---|---|---|---|
-| DMZ | 10 | 192.168.10.0/24 | 192.168.10.1 | Servidor-API .10 · Servidor-Web .11 |
-| Interna | 20 | 192.168.20.0/24 | 192.168.20.1 | PC-Admin .10 · Servidor-BD .20 |
-| IoT | 30 | 192.168.30.0/24 | 192.168.30.1 | Cámara-IoT .10 · Sensor-IoT .11 |
-| Enlace R-Central ↔ ISP | — | 203.0.113.0/30 | — | R-Central .2 · ISP .1 |
-| Enlace R-Remoto ↔ ISP | — | 198.51.100.0/30 | — | R-Remoto .2 · ISP .1 |
-| Teletrabajo | — | 192.168.50.0/24 | 192.168.50.1 | PC-Teletrabajo .10 |
+| Red                    | VLAN | Red IP          | Puerta de enlace | Equipos                             |
+| ---------------------- | ---- | --------------- | ---------------- | ----------------------------------- |
+| DMZ                    | 10   | 192.168.10.0/24 | 192.168.10.1     | Servidor-API .10 · Servidor-Web .11 |
+| Interna                | 20   | 192.168.20.0/24 | 192.168.20.1     | PC-Admin .10 · Servidor-BD .20      |
+| IoT                    | 30   | 192.168.30.0/24 | 192.168.30.1     | Cámara-IoT .10 · Sensor-IoT .11     |
+| Enlace R-Central ↔ ISP | —    | 203.0.113.0/30  | —                | R-Central .2 · ISP .1               |
+| Enlace R-Remoto ↔ ISP  | —    | 198.51.100.0/30 | —                | R-Remoto .2 · ISP .1                |
+| Teletrabajo            | —    | 192.168.50.0/24 | 192.168.50.1     | PC-Teletrabajo .10                  |
 
 Puertos del switch: Fa0/1–5 → VLAN 10 · Fa0/6–10 → VLAN 20 · Fa0/11–15 → VLAN 30 · Gi0/1 → troncal hacia R-Central (Gi0/0).
 
@@ -65,10 +65,10 @@ interface range fa0/1 - 5
  switchport access vlan 10
 interface range fa0/6 - 10
  switchport mode access
- switchport access vlan ____
+ switchport access vlan 20
 interface range fa0/11 - 15
  switchport mode access
- switchport access vlan ____
+ switchport access vlan 30
 interface gi0/1
  switchport mode trunk
 end
@@ -87,8 +87,8 @@ interface gi0/0.20
  encapsulation dot1Q 20
  ip address 192.168.20.1 255.255.255.0
 interface gi0/0.30
- encapsulation dot1Q ____
- ip address ____ 255.255.255.0
+ encapsulation dot1Q 30
+ ip address 192.168.30.1 255.255.255.0
 interface gi0/1
  ip address 203.0.113.2 255.255.255.252
  no shutdown
