@@ -5,11 +5,11 @@ Si en algún momento dudas a qué dirección apunta un comando, detente y pregun
 
 ## 1. Las tres máquinas virtuales
 
-| VM                              | Sistema             | RAM  | Adaptadores de red (VirtualBox)                                                               | Dirección                                                              |
-| ------------------------------- | ------------------- | ---- | --------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| **pfSense** (firewall)          | pfSense CE 2.9      | 1 GB | 1: NAT (WAN) · 2: Host-only (LAN) · 3: Red interna `dmz` (OPT1) · 4: Red interna `iot` (OPT2) | WAN por DHCP · LAN 192.168.56.10 · DMZ 192.168.10.1 · IoT 192.168.30.1 |
-| **servidor** (DMZ)              | Ubuntu Server 24.04 | 1 GB | 1: Red interna `dmz`                                                                          | 192.168.10.10                                                          |
-| **atacante** (IoT comprometido) | Ubuntu Server 24.04 | 1 GB | 1: Red interna `iot`                                                                          | 192.168.30.50                                                          |
+| VM | Sistema | RAM | Adaptadores de red (VirtualBox) | Dirección |
+|---|---|---|---|---|
+| **pfSense** (firewall) | pfSense CE 2.9 | 1 GB | 1: NAT (WAN) · 2: Host-only (LAN) · 3: Red interna `dmz` (OPT1) · 4: Red interna `iot` (OPT2) | WAN por DHCP · LAN 192.168.56.10 · DMZ 192.168.10.1 · IoT 192.168.30.1 |
+| **servidor** (DMZ) | Ubuntu Server 24.04 | 1 GB | 1: Red interna `dmz` | 192.168.10.10 |
+| **atacante** (IoT comprometido) | Ubuntu Server 24.04 | 1 GB | 1: Red interna `iot` | 192.168.30.50 |
 
 Tu computadora (anfitrión) está en la LAN: 192.168.56.1. Desde ahí abres el panel de pfSense: `https://192.168.56.10`.
 La **red interna** de CrediNube la representan tu computadora y la dirección LAN de pfSense (192.168.56.10).
@@ -47,16 +47,16 @@ Guarda las salidas en `evidencias/` (cópialas o toma captura). Fíjate en lo qu
 
 Las reglas de pfSense se evalúan **de arriba abajo en la interfaz por donde ENTRA el tráfico**; la primera que coincide gana.
 
-| #   | Interfaz                              | Acción | Protocolo | Origen  | Destino       | Puerto      | ¿Por qué?                                        |
-| --- | ------------------------------------- | ------ | --------- | ------- | ------------- | ----------- | ------------------------------------------------ |
-| 1   | IOT                                   | Block  | any       | IOT net | LAN net       | any         | IoT es de baja confianza: nunca a la red interna |
-| 2   | IOT                                   | Pass   | TCP       | IOT net | 192.168.10.10 | ____        |                                                  |
-| 3   | IOT                                   | Block  | any       | IOT net | DMZ net       | any         |                                                  |
-| 4   | IOT                                   | Pass   | TCP/UDP   | IOT net | IOT address   | 53 (DNS)    | Que el resolver de pfSense filtre dominios       |
-| 5   | DMZ                                   | ____   | any       | DMZ net | LAN net       | any         |                                                  |
-| 6   | DMZ                                   | Pass   | TCP/UDP   | DMZ net | any           | 53, 80, 443 | Actualizaciones del servidor                     |
-| 7   | LAN                                   | Pass   | TCP       | LAN net | DMZ net       | 22, 80      |                                                  |
-| 8   | (agrega las que tu equipo justifique) |        |           |         |               |             |                                                  |
+| # | Interfaz | Acción | Protocolo | Origen | Destino | Puerto | ¿Por qué? |
+|---|---|---|---|---|---|---|---|
+| 1 | IOT | Block | any | IOT net | LAN net | any | IoT es de baja confianza: nunca a la red interna |
+| 2 | IOT | Pass | TCP | IOT net | 192.168.10.10 | 443 | Los dispositivos IOT envían información a un servicio (En este caso, HTTPS) |
+| 3 | IOT | Block | any | IOT net | DMZ net | any | Ningún dispositivo de IOT debería acceder a los dispositivos de DMZ |
+| 4 | IOT | Pass | TCP/UDP | IOT net | IOT address | 53 (DNS) | Que el resolver de pfSense filtre dominios |
+| 5 | DMZ | Block | any | DMZ net | LAN net | any | Si un atacante entra al servidor, no debería poder moverse a la red interna |
+| 6 | DMZ | Pass | TCP/UDP | DMZ net | any | 53, 80, 443 | Actualizaciones del servidor |
+| 7 | LAN | Pass | TCP | LAN net | DMZ net | 22, 80 | Los admins entran desde SSH/HTTP al servidor |
+| 8 | (agrega las que tu equipo justifique) | | | | | | |
 
 Consejo: crea un **Alias** (Firewall → Aliases) llamado `PUERTOS_ADMIN` con 22 y 80 y úsalo en la regla 7.
 Activa **Log packets that are handled by this rule** en las reglas de bloqueo: así tendrás evidencia en *Status → System Logs → Firewall*.

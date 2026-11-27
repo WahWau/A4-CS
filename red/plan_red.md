@@ -37,17 +37,15 @@ Puertos del switch: Fa0/1–5 → VLAN 10 · Fa0/6–10 → VLAN 20 · Fa0/11–
 
 Cada fila es una regla. Todo lo que no esté en la tabla se **bloquea** (mínimo privilegio).
 
-| #   | Origen            | Destino              | Protocolo / puerto                                    | ¿Permitir? | ¿Por qué es necesario?                                                                                                        |
-| --- | ----------------- | -------------------- | ----------------------------------------------------- | ---------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| 1   | Interna (20)      | DMZ (10)             | TCP 22 y, 80 (`PUERTOS_ADMIN` en pfSense) y 443       | Sí         | El equipo de TI administra los servidores                                                                                     |
-| 2   | DMZ: Servidor-API | Interna: Servidor-BD | TCP 3306 (SQL)                                        | Sí         | La API necesita acceder  a la base de datos por su puerto para realizar operaciones CRUD.                                     |
-| 3   | DMZ (10)          | Interna (20)         | Todo lo demás                                         | No         | Es peligroso que la zona desmilitarizada acceda a todos los recursos internos como la base de datos. Para eso está la API     |
-| 4   | IoT (30)          | Interna (20)         | Todo                                                  | No         | Para que al ocurrir incidentes, como la cámara comprometida de la zona IoT, el atacante no pueda acceder a todos los recursos |
-| 5   | IoT (30)          | DMZ: Servidor-API    | TCP 443                                               | Sí         | Los datos de IoT se almacenan a través de la API, nunca de forma directa al servidor con la DB.                               |
-| 6   | Teletrabajo (VPN) | Interna: Servidor-BD | TCP 3306 (SQL)                                        | No         | Los empleados no necesitan acceder a la base de datos directamente.                                                           |
-| 7   | Teletrabajo (VPN) | Interna: PC-admin    | TCP 22                                                | Sí         | Los empleados acceden                                                                                                         |
-| 8   | Teletrabajo (VPN) | DMZ (10)             | Todo                                                  | No         | El túnel no llega a la DMZ porque no lo necesita.                                                                             |
-| 9   | Exterior          | DMZ: Servidor-Web    | TCP 443, 80 (no simulable en Cisco Packet Tracer), 53 | Sí         | Usuarios y clientes pueden acceder al servicio web.                                                                           |
+| # | Origen | Destino | Protocolo / puerto | ¿Permitir? | ¿Por qué es necesario? |
+|---|---|---|---|---|---|
+| 1 | Interna (20) | DMZ (10) | TCP 22 y 443 | Sí | El equipo de TI administra los servidores |
+| 2 | DMZ: Servidor-API | Interna: Servidor-BD | TCP ____ | | |
+| 3 | DMZ (10) | Interna (20) | Todo lo demás | | |
+| 4 | IoT (30) | Interna (20) | Todo | | |
+| 5 | IoT (30) | DMZ: Servidor-API | TCP 443 | | |
+| 6 | Teletrabajo (VPN) | Interna (20) | Todo | | |
+| 7 | (agrega las que tu equipo considere necesarias) | | | | |
 
 ## 4. Configuración paso a paso
 
