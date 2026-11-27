@@ -50,12 +50,12 @@ Las reglas de pfSense se evalúan **de arriba abajo en la interfaz por donde ENT
 | #   | Interfaz                              | Acción | Protocolo | Origen  | Destino       | Puerto      | ¿Por qué?                                        |
 | --- | ------------------------------------- | ------ | --------- | ------- | ------------- | ----------- | ------------------------------------------------ |
 | 1   | IOT                                   | Block  | any       | IOT net | LAN net       | any         | IoT es de baja confianza: nunca a la red interna |
-| 2   | IOT                                   | Pass   | TCP       | IOT net | 192.168.10.10 | ____        |                                                  |
-| 3   | IOT                                   | Block  | any       | IOT net | DMZ net       | any         |                                                  |
+| 2   | IOT                                   | Pass   | TCP       | IOT net | 192.168.10.10 | 443         | Para que IOT envíe información a un servicio.    |
+| 3   | IOT                                   | Block  | any       | IOT net | DMZ net       | any         | Dispositivos IOT no deberían enviar nada a DMZ   |
 | 4   | IOT                                   | Pass   | TCP/UDP   | IOT net | IOT address   | 53 (DNS)    | Que el resolver de pfSense filtre dominios       |
-| 5   | DMZ                                   | ____   | any       | DMZ net | LAN net       | any         |                                                  |
+| 5   | DMZ                                   | Block  | any       | DMZ net | LAN net       | any         | Los atacantes no deben entrar a la red interna   |
 | 6   | DMZ                                   | Pass   | TCP/UDP   | DMZ net | any           | 53, 80, 443 | Actualizaciones del servidor                     |
-| 7   | LAN                                   | Pass   | TCP       | LAN net | DMZ net       | 22, 80      |                                                  |
+| 7   | LAN                                   | Pass   | TCP       | LAN net | DMZ net       | 22, 80      | Admins entran usando SSH/HTTP al servidor        |
 | 8   | (agrega las que tu equipo justifique) |        |           |         |               |             |                                                  |
 
 Consejo: crea un **Alias** (Firewall → Aliases) llamado `PUERTOS_ADMIN` con 22 y 80 y úsalo en la regla 7.
