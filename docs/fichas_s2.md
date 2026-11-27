@@ -172,7 +172,6 @@ Reglas finales del firewall (copia tu tabla completa de `perimetro/laboratorio_v
 | `nmap -sS -p 1-1000 192.168.56.10` | | | |
 | `curl http://192.168.10.10` | | | |
 | `dig login.credinube-seguro.example @192.168.30.1` | | | |
-
 | `curl "http://192.168.10.10/?consulta=credinube-prueba-dpi"` | | | |
 
 Alertas de Snort (copia 2 o 3 líneas con hora, SID y mensaje):
