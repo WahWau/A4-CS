@@ -56,7 +56,8 @@ Las reglas de pfSense se evalúan **de arriba abajo en la interfaz por donde ENT
 | 5   | DMZ                                   | Block  | any       | DMZ net | LAN net       | any         | Los atacantes no deben entrar a la red interna   |
 | 6   | DMZ                                   | Pass   | TCP/UDP   | DMZ net | any           | 53, 80, 443 | Actualizaciones del servidor                     |
 | 7   | LAN                                   | Pass   | TCP       | LAN net | DMZ net       | 22, 80      | Admins entran usando SSH/HTTP al servidor        |
-| 8   | (agrega las que tu equipo justifique) |        |           |         |               |             |                                                  |
+| 8   | DMZ                                   | Pass   | TCP       | DMZ net | LAN net       | 3306(MySQL) | Servicio web usa una API para acceder a la DB    |
+| 9   | DMZ                                   | Pass   | TCP       | Any     | DMZ (servidor)| 443, 80, 53 | Los clientes acceden al servicio web             |
 
 Consejo: crea un **Alias** (Firewall → Aliases) llamado `PUERTOS_ADMIN` con 22 y 80 y úsalo en la regla 7.
 Activa **Log packets that are handled by this rule** en las reglas de bloqueo: así tendrás evidencia en *Status → System Logs → Firewall*.
