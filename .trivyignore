@@ -1,0 +1,3 @@
+# 2026-11-22: Aceptado temporalmente en este laboratorio; TCP/443 sigue abierto a cualquier destino publico.
+# Revisar y acotar a endpoints necesarios antes de 2026-12-22.
+AWS-0104 exp:2026-12-22

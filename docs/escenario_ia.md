@@ -33,5 +33,6 @@ Describe la situación con tus palabras, sin pegar código ni secretos.
 
 Al terminar la fase 3, vuelve aquí y responde: ¿la IA te ayudó a entender la falla? ¿En qué se equivocó?
 
+Sí, el ejemplo sirvió como introducción a la problemática en CrediNube y facilitó un poco la comprensión. No se equivocó, pero agregó demasiada información que no se vio en esta actividad; conceptos como robo de códigos adicionales y movimiento lateral, aunque útiles, fueron mucho para un primer acercamiento al tema.
 
 > Regla: nunca pegues en una IA código, contraseñas, llaves o datos de una empresa real.
