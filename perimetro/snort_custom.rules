@@ -21,4 +21,4 @@ alert tcp $HOME_NET any -> 192.168.56.0/24 22 (msg:"CrediNube - intento de conex
 # hacia el servidor de la DMZ, sin importar la IP de origen ni el puerto.
 # Completa: protocolo, puerto del servidor web y la cadena exacta que debe buscar.
 
-alert tcp $HOME_NET any -> 192.168.10.10 80 (msg:"CrediNube - prueba DPI en contenido HTTP"; flow:to_server,established; content:"Cadena_test"; nocase; classtype:policy-violation; sid:1000004; rev:1;)
+alert tcp $HOME_NET any -> 192.168.10.10 80 (msg:"CrediNube - prueba DPI en contenido HTTP"; flow:to_server,established; content:"credinube-prueba-dpi"; nocase; classtype:policy-violation; sid:1000004; rev:1;)
