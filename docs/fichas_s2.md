@@ -96,6 +96,45 @@ Tabla de flujos completa (copia aquí la de `red/plan_red.md`):
 
 Se omitieron algunas reglas de pfSense (de net a address) que controlan acceso desde la red a servicios internos.
 
+Explicación/traducción de los comandos de ACL de ejemplo:
+
+```
+ip access-list extended IOT-IN
+```
+Crea una lista de acceso extendida (controles más granulares como puertos específicos) para IOT:
+
+```
+ deny ip 192.168.30.0 0.0.0.255 192.168.20.0 0.0.0.255
+```
+Bloquea todas las conexiones (rango 192.168.30.0 a 192.168.30.255) IP (TCP, ICMP, UDP, etc.) desde la VLAN  IoT hacia la VLAN interna
+
+```
+ permit tcp 192.168.30.0 0.0.0.255 host 192.168.10.10 eq 443
+```
+Permite la comunicación TCP desde la VLAN (rango 192.168.30.0 a 192.168.30.255) IoT hacia el puerto HTTPS del host (servidor API), en este caso, sólo caso 1 IP.
+
+```
+ deny ip 192.168.30.0 0.0.0.255 192.168.10.0 0.0.0.255
+```
+Bloquea todas las conexiones (rango 192.168.30.0 a 192.168.30.255)  IP (TCP, ICMP, UDP, etc.) desde la VLAN IoT hacia la DMZ
+
+```
+ permit ip 192.168.30.0 0.0.0.255 any
+```
+Permite la comunicación desde la VLAN (rango 192.168.30.0 a 192.168.30.255) IoT a cualquier parte de los destinos aún no afectados por reglas anteriores (la prioridad va de arriba hacia abajo)
+
+Después de la última regla hay un deny implícito para bloquear todo lo que no se evalúe con las reglas.
+
+```
+interface gi0/0.30
+```
+Abre la subinterfaz de la zona IoT
+
+```
+ ip access-group IOT-IN in
+```
+Aplica la lista de entrada (IOT-IN) a la subinterfaz, para que los paquetes enviados desde la VLAN IoT se revisen según las reglas. 
+
 | Prueba                              | Resultado ANTES de las ACL | Resultado DESPUÉS | ¿Es lo esperado? |
 | ----------------------------------- | -------------------------- | ----------------- | ---------------- |
 | Cámara-IoT → PC-Admin (ping)        |                            |                   |                  |
