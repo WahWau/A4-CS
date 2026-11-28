@@ -135,13 +135,13 @@ Abre la subinterfaz de la zona IoT
 ```
 Aplica la lista de entrada (IOT-IN) a la subinterfaz, para que los paquetes enviados desde la VLAN IoT se revisen según las reglas. 
 
-| Prueba                              | Resultado ANTES de las ACL | Resultado DESPUÉS | ¿Es lo esperado? |
-| ----------------------------------- | -------------------------- | ----------------- | ---------------- |
-| Cámara-IoT → PC-Admin (ping)        |                            |                   |                  |
-| Cámara-IoT → Servidor-API (443)     |                            |                   |                  |
-| Servidor-Web → PC-Admin (ping)      |                            |                   |                  |
-| PC-Admin → Servidor-API (web)       |                            |                   |                  |
-| PC-Teletrabajo → PC-Admin (por VPN) |                            |                   |                  |
+| Prueba                              | Resultado ANTES de las ACL                                                                                          | Resultado DESPUÉS                                                                                                       | ¿Es lo esperado? |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- | ---------------- |
+| Cámara-IoT → PC-Admin (ping)        | Successful [(evidencias/F5_ping_antes.png)](https://github.com/WahWau/A4-CS/blob/main/evidencias/F5_ping_antes.png) | Failed [(evidencias/F5_ping_despues.png)](https://github.com/WahWau/A4-CS/blob/main/evidencias/F5_ping_despues.png)     | Sí               |
+| Cámara-IoT → Servidor-API (443)     | Successful [(evidencias/F5_ping_antes.png)](https://github.com/WahWau/A4-CS/blob/main/evidencias/F5_ping_antes.png) | Failed [(evidencias/F5_ping_despues.png)](https://github.com/WahWau/A4-CS/blob/main/evidencias/F5_ping_despues.png)     | Sí               |
+| Servidor-Web → PC-Admin (ping)      | Successful [(evidencias/F5_ping_antes.png)](https://github.com/WahWau/A4-CS/blob/main/evidencias/F5_ping_antes.png) | Failed [(evidencias/F5_ping_despues.png)](https://github.com/WahWau/A4-CS/blob/main/evidencias/F5_ping_despues.png)     | Sí               |
+| PC-Admin → Servidor-API (web)       | Successful [(evidencias/F5_ping_antes.png)](https://github.com/WahWau/A4-CS/blob/main/evidencias/F5_ping_antes.png) | Successful [(evidencias/F5_ping_despues.png)](https://github.com/WahWau/A4-CS/blob/main/evidencias/F5_ping_despues.png) | Sí               |
+| PC-Teletrabajo → PC-Admin (por VPN) | Successful [(evidencias/F5_ping_antes.png)](https://github.com/WahWau/A4-CS/blob/main/evidencias/F5_ping_antes.png) | Successful [(evidencias/F5_vpn.png)](https://github.com/WahWau/A4-CS/blob/main/evidencias/F5_ping_vpn.png)              | Sí               |
 
 Salida relevante de `show crypto ipsec sa` (contadores encaps/decaps):
 
