@@ -212,13 +212,16 @@ ssh -o ConnectTimeout=5 usuario@192.168.10.10
 
 **Inspección de contenido (regla 4, SID 1000004)**
 - ¿Qué parte del contenido activó la alerta?
+
 La consulta contenía una cadena que coincidía con lo que buscaba la regla 4.
 
 - ¿Por qué una regla basada solo en IP y puerto no distingue la petición normal de la que lleva `credinube-prueba-dpi`?
+
 Porque el firewall no puede acceder al contenido de las peticiones, sólo su destino, origen y puerto.
 
 - Si esa comunicación viajara cifrada con HTTPS, ¿qué podría observar Snort y qué ya no? ¿Dónde tendría que inspeccionarse el contenido?
 ¿Por qué un IDS que solo alerta no basta? ¿Y qué riesgo tiene bloquear automáticamente?
+
 HTTPS cifra el contenido, por lo que Snort no podría leer la cadena. La validación debería hacerse dentro del servicio web, filtrando las consultas del usuario.
 
 ---
