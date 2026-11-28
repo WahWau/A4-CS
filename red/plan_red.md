@@ -113,6 +113,50 @@ interface gi0/0.30
 ```
 
 Escribe tú la ACL `DMZ-IN` (subinterfaz gi0/0.10) según las filas 2 y 3 de tu tabla.
+
+```
+ip access-list extended DMZ-IN
+ permit tcp host 192.168.10.10 host 192.168.20.20 eq 3306     
+```   
+Permite peticiones TCP del servidor-API (desde cualquier puerto) hacia el servidor-DB al puerto 3306 (mySQL)
+
+ ```
+ permit tcp 192.168.10.0 0.0.0.255 eq 22 192.168.20.0 0.0.0.255 established
+ ```
+Permite respuestas de peticiones TCP de la VLAN DMZ (desde puerto 22) hacia la VLAN Interna
+
+ ```
+ permit tcp 192.168.10.0 0.0.0.255 eq 443 192.168.20.0 0.0.0.255 established
+ ```
+Permite respuestas de peticiones TCP de la VLAN DMZ (desde puerto 443) hacia la VLAN Interna
+
+```
+ permit tcp host 192.168.10.10 eq 443 192.168.30.0 0.0.0.255 established
+```
+Permite respuestas de peticiones TCP de servidor-API (desde el puerto 443) hacia la VLAN IoT
+
+ ```
+ permit icmp 192.168.10.0 0.0.0.255 host 192.168.20.10 echo-reply
+ ```
+Permite respuestas de peticiones ICMP desde la VLAN DMZ hacia la PC-Admin, si es la respuesta a un ping
+
+```
+ deny ip 192.168.10.0 0.0.0.255 192.168.20.0 0.0.0.255  
+```
+Niega cualquier paquete IP (TCP, ICMP, UDP, etc.) no mencionado en las reglas (la prioridad va de arriba hacia abajo) desde la VLAN DMZ (desde cualquier puerto) hacia la VLAN Interna. 
+
+```
+ deny ip 192.168.10.0 0.0.0.255 192.168.30.0 0.0.0.255           
+```
+Niega cualquier paquete IP (TCP, ICMP, UDP, etc.) no mencionado en las reglas (la prioridad va de arriba hacia abajo) desde la VLAN DMZ (desde cualquier puerto) hacia la VLAN IoT.
+
+Después de la última regla hay un deny implícito para bloquear todo lo que no se evalúe con las reglas (privilegio mínimo). Por ejemplo, las peticiones externas desde internet a otros equipos.
+
+```
+interface gi0/0.10
+ ip access-group DMZ-IN in
+```
+
 Recuerda: una ACL se lee de arriba abajo y termina con un `deny` implícito.
 
 **Cuidado:** las ACL extendidas no recuerdan las conexiones. Si bloqueas "DMZ → Interna", también bloqueas las
