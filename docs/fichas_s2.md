@@ -183,13 +183,43 @@ Reglas finales del firewall (copia tu tabla completa de `perimetro/laboratorio_v
 | `curl "http://192.168.10.10/?consulta=credinube-prueba-dpi"` | N/A | Devuelve lo mismo que el curl normal, pero genera una alerta | Regla  1000004 de Snort. Detecta cadena ficticia en petición HTTP |
 
 Alertas de Snort (copia 2 o 3 líneas con hora, SID y mensaje):
+
+2026-11-26
+  22:59:09 		1 	TCP 	Potential Corporate Privacy Violation 	192.168.30.50
+    56002 	192.168.10.10
+    80 	1:1000004
+      CrediNube - prueba DPI en contenido HTTP
+      
+2026-11-26
+22:57:59 		2 	TCP 	Attempted Information Leak 	192.168.30.50
+   	43260 	192.168.10.172
+   	80 	1:1000001
+     	CrediNube - posible escaneo SYN desde IoT
+
+2026-11-26
+22:57:59 		2 	TCP 	Attempted Information Leak 	192.168.30.50
+   	40216 	192.168.10.172
+   	443 	1:1000001
+     	CrediNube - posible escaneo SYN desde IoT
+
 Tu regla 3 de Snort (escrita por el equipo) y la prueba que la dispara:
+
+Regla 3:
+alert tcp $HOME_NET any -> 192.168.56.0/24 22 (msg:"CrediNube - intento de conexión desde IoT hacia red interna"; flags:S; classtype:attempted-recon; sid:1000003; rev:1;)
+
+Prueba:
+ssh -o ConnectTimeout=5 usuario@192.168.10.10 
 
 **Inspección de contenido (regla 4, SID 1000004)**
 - ¿Qué parte del contenido activó la alerta?
+La consulta contenía una cadena que coincidía con lo que buscaba la regla 4.
+
 - ¿Por qué una regla basada solo en IP y puerto no distingue la petición normal de la que lleva `credinube-prueba-dpi`?
+Porque el firewall no puede acceder al contenido de las peticiones, sólo su destino, origen y puerto.
+
 - Si esa comunicación viajara cifrada con HTTPS, ¿qué podría observar Snort y qué ya no? ¿Dónde tendría que inspeccionarse el contenido?
 ¿Por qué un IDS que solo alerta no basta? ¿Y qué riesgo tiene bloquear automáticamente?
+HTTPS cifra el contenido, por lo que Snort no podría leer la cadena. La validación debería hacerse dentro del servicio web, filtrando las consultas del usuario.
 
 ---
 
