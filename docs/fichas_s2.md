@@ -175,12 +175,12 @@ Reglas finales del firewall (copia tu tabla completa de `perimetro/laboratorio_v
 
 | Prueba desde la VM atacante                                  | ANTES (regla temporal any→any) | DESPUÉS | Regla o alerta que lo explica |
 | ------------------------------------------------------------ | ------------------------------ | ------- | ----------------------------- |
-| `ping 192.168.10.10`                                         | | | |
-| `nmap -sS -p 1-1000 192.168.10.10` (puertos abiertos)        | | | |
-| `nmap -sS -p 1-1000 192.168.56.10`                           | | | |
-| `curl http://192.168.10.10`                                  | | | |
-| `dig login.credinube-seguro.example @192.168.30.1`           | | | |
-| `curl "http://192.168.10.10/?consulta=credinube-prueba-dpi"` | | | |
+| `ping 192.168.10.10`                                         | 3 packets transmitted, 3 received, 0% packet loss, time 2003ms | 3 packets transmitted, 0 received, 100% packet loss, time 2036ms | Regla del firewall pfSense: Block ANY desde IOT subnets a LAN subnets |
+| `nmap -sS -p 1-1000 192.168.10.10` (puertos abiertos)        | Host is up (0.022s latency). Puertos abiertos: 22/tcp - SSH, 80/tcp - HTTP | Nmap done: 1 IP address (0 hosts up) scanned in 3.02 seconds | Regla 1000001 de Snort. Se activa cuando un IOT intenta mapear LAN  |
+| `nmap -sS -p 1-1000 192.168.56.10`                           | Host is up (0.0026s latency). Puertos abiertos: 53/tcp - Domain, 80/tcp - HTTP, 443/tcp - HTTPS| Nmap done: 1 IP address (0 hosts up) scanned in 3.03 seconds | Regla del firewall pfSense: Sólo permite tráfico desde dispositivos admins a pfSense |
+| `curl http://192.168.10.10`                                  | N/A | \<h1>CrediNube - servidor DMZ (laboratorio) \</h1> | Regla del firewall pfSense: Cualquier cliente pueden acceder al servicio web |
+| `dig login.credinube-seguro.example @192.168.30.1`           | N/A | 0.0.0.0 | Filtrado de contenido. Host Override en el firewall pfSense |
+| `curl "http://192.168.10.10/?consulta=credinube-prueba-dpi"` | N/A | Devuelve lo mismo que el curl normal, pero genera una alerta | Regla  1000004 de Snort. Detecta cadena ficticia en petición HTTP |
 
 Alertas de Snort (copia 2 o 3 líneas con hora, SID y mensaje):
 Tu regla 3 de Snort (escrita por el equipo) y la prueba que la dispara:
