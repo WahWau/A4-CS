@@ -1,0 +1,69 @@
+
+== Fase 0 · Escenario IA ==
+  ✔ Escenario IA registrado
+
+== Fase 1 · Nube (Terraform + Trivy) ==
+  ✔ Control 1 · Bucket S3 protegido
+  ✔ Control 2 · Permisos mínimos IAM
+  ✔ Control 3 · Sin llaves de AWS en el código
+
+== Fase 2 · DVWA y ZAP sobre la API ==
+  ✔ Hay evidencias F2_ en evidencias/
+
+== Fase 3 · Protección de la API ==
+
+Resultado de las pruebas de CrediNube
+
+  ✔ health responde 200 sin token
+  ✔ login válido entrega un token
+  ✔ login inválido responde 401
+  ✔ ana puede consultar SU cuenta (101)
+  ✔ búsqueda legítima de cliente devuelve 1 resultado
+  ✔ admin puede listar usuarios
+  ✔ la aplicación portal-reportes obtiene un token OAuth 2.0
+  ✔ portal-reportes (permiso reportes:read) lee el resumen
+  ✔ luis actualiza el correo de SU perfil
+  ✔ el reporte HTML muestra el término buscado (texto normal)
+  ✔ S01 · /api/admin/usuarios sin token → 401
+  ✔ S02 · /api/admin/usuarios con rol user → 403
+  ✔ S03 · /api/admin/usuarios con rol admin → 200
+  ✔ S04 · ana NO puede leer la cuenta 102 de luis (403 o 404)
+  ✔ S05 · el token emitido expira en ≤ 1 hora
+  ✔ S06 · token expirado → 401
+  ✔ S07 · token con alg "none" → 401
+  ✔ S08 · token firmado con otra clave → 401
+  ✔ S09 · el secreto JWT no es el valor por defecto conocido
+  ✔ S10 · nombre=' OR '1'='1 NO devuelve todos los clientes
+  ✔ S11 · /reportes/buscar escapa <script>
+  ✔ S12 · respuesta HTML incluye Content-Security-Policy
+  ✔ S13 · encabezados: nosniff presente y X-Powered-By ausente
+  ✔ S16 · token OAuth sin el permiso reportes:read → 403 en /api/reportes/resumen
+  ✔ S17 · client_secret incorrecto → 401
+  ✔ S14 · token malformado → 401 sin filtrar stack trace
+  ✔ S15 · 6 intentos fallidos seguidos → 429
+  ✔ S18 · más de 100 peticiones en un minuto → 429
+  ✔ S19 · un cliente NO puede cambiar su propio rol desde /api/perfil
+
+Total: 29 en verde · 0 en rojo (0 de seguridad, 0 funcionales)
+¡Todas en verde! La API pasa sus 29 pruebas.
+
+== Fase 4 · Secretos y pipeline ==
+  ✔ gitleaks: sin secretos pendientes en el historial
+  ✔ Pipeline completo (.github/workflows/seguridad.yml)
+  ✔ El repositorio tiene un remoto en GitHub
+  ✔ Hay evidencias F4_ (ejecuciones del pipeline)
+
+== Fase 5 · Red (Packet Tracer) ==
+  ✔ Archivo .pkt guardado en red/
+  ✔ Hay evidencias F5_
+
+== Fase 6 · Perímetro (pfSense + Snort + nmap) ==
+  ✔ Reglas de Snort completas
+  ✔ Regla 3 del equipo escrita
+  ✔ Regla 4 de inspección de contenido (DPI)
+  ✔ Hay evidencias F6_
+
+== Fase 7 · Riesgos y reflexión ==
+  ✔ Registro de riesgos con 8 filas
+
+Recuerda: la pregunta de evaluación es ¿qué estaba mal, a quién afectaba y qué evidencia demuestra que lo corregiste?
