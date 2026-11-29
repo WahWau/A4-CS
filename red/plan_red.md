@@ -191,24 +191,99 @@ reload
 Configuración en **R-Central** (en R-Remoto es simétrica: cambia la IP del par y el orden de las redes):
 ```
 crypto isakmp policy 10
+```
+Crea una política ISAKMP (Internet Security Association and Key Management Protocol) para las conexiones IKEv1 (protocolo Internet Key Exchange Version 1) con prioridad de 10; es decir, un conjunto de reglas acordadas para la comunicación entre los extremos de un túnel (teletrabajo y CrediNube). IKE se usa para negociar las asociaciones de IPsec (un estándar para arquitecturas del protocolo IP seguras, por sus siglas en inglés); es para proteger la información compartida de un peer a otro.
+
+```
  encryption aes 256
+```
+Usa el algoritmo AES 256 para cifrar los datos enviados usando una contraseña secreta.
+
+```
  hash sha
+```
+Para verificar la integridad de los datos (códigos Hash) usa sha (string 256 bits para autenticar datos).
+
+```
  authentication pre-share
+```
+Los peers deben "intercambiar" identidades y autenticarse (con llaves pre-compartidas o certificados) antes de compartir o interactuar con la información.
+
+```
  group 5
+```
+La protección de negociación IKE del túnel para teletrabajo en Credinube termina sin definir una longitud de vida (lifetime y un valor). El último parámetro especifica un UD para el grupo Diffie-Hellman Algorithm, DH: un protocolo de intercambio de llavees que permite establecer un secreto entre dos peers comunicándose sin exponerlo en internet. Un grupo DH determina la fuerza o protección de una llave, mientras más alto sea el número, más seguro.
+
+En este caso, el grupo 5 tiene un valor de 1536 bits. 
+
+```
 crypto isakmp key CrediNube#VPN2026 address 198.51.100.2
+```
+Se define la llave pre-compartida para la IP peer. (Red de Teletrabajo)
+
+```
 crypto ipsec transform-set CN-SET esp-aes 256 esp-sha-hmac
+```
+A partir de este comando empieza la segunda fase, después de establecer los lineamientos para la comunicación: definir el túnel y proteger el tráfico entre peers. 
+
+Se define un set de transformación llamado CN-SET con los algoritmos y protocolos de seguridad: Encriptación ESP (Encapsulation Security Protocol, puerto 51; utilizado para proveer una comunicación segura en una red, usualmente VPNs. Encripta los datos, verificación autenticación e integridad de los datos) con el algoritmo de alto nivel AES 256, y transformación ESP usando autenticación HMAC-SHA (algoritmo que crea un código de autenticación basado en hash; HMAC combina la llave secreta con datos del mensaje, aplica el algoritmo, mezcla nuevamente con la llave y vuelve a aplicar el algoritmo hash sobre el string).
+
+```
 access-list 110 permit ip 192.168.20.0 0.0.0.255 192.168.50.0 0.0.0.255
+```
+Se crea una ACL más para la lista con ID 110 (orden de prioridad n°11): Permitir cualquier paquete IP (TCP, ICMP, UDP, etc.)  desde la VLAN Interna (cualquier puerto) hacia la red de teletrabajo (cualquier puerto).
+
+```
 crypto map CN-MAP 10 ipsec-isakmp
+```
+Se define un mapa criptográfico (asociación de ACL y parámetros de la fase 2, junta la información y configuración para aplicar a una interfaz), llamado CN-MAP, con número de secuencia 10 (un número bajo para tener mayor prioridad que otros mapas dentro de un set y ser el primero en evaluarse) usando los parámetros ISAKMP del perfil establecido para negociar la IPsec.
+
+```
  set peer 198.51.100.2
+```
+ Al negociar IKE (no me acuerdo del término), los paquetes de datos deben llegar al router R-Remoto.
+ 
+```
  set transform-set CN-SET
+```
+Se utiliza el set CN-SET para definir la forma de proteger el tráfico.
+
+```
  match address 110
+```
+ Y por último, el mapa criptográfico debe permitir el tráfico de acuerdo a la ACL 110.
+ 
+```
 interface gi0/1
+```
+Abre la interfaz que va hacia teletrabajo desde el ISP
+
+```
  crypto map CN-MAP
 ```
+Aplica el mapa criptográfico CN-MAP a la interfaz.
 
 En **R-Remoto**: Gi0/1 = 198.51.100.2/30, Gi0/0 = 192.168.50.1/24, ruta por defecto hacia 198.51.100.1,
 la misma política y llave (con `address 203.0.113.2`), `access-list 110 permit ip 192.168.50.0 0.0.0.255 192.168.20.0 0.0.0.255`
 y `set peer 203.0.113.2`.
+
+Configuración en **R-Remoto**
+```
+crypto isakmp policy 10
+ encryption aes 256
+ hash sha
+ authentication pre-share
+ group 5
+crypto isakmp key CrediNube#VPN2026 address 203.0.113.2
+crypto ipsec transform-set CN-SET esp-aes 256 esp-sha-hmac
+access-list 110 permit ip 192.168.50.0 0.0.0.255 192.168.20.0 0.0.0.255
+crypto map CN-MAP 10 ipsec-isakmp
+set peer 203.0.113.2
+ set transform-set CN-SET
+ match address 110
+interface gi0/1
+ crypto map CN-MAP
+```
 
 **Comprueba:** desde PC-Teletrabajo, `ping 192.168.20.10` (el primer intento puede fallar mientras se arma el túnel).
 Después, en R-Central: `show crypto isakmp sa` y `show crypto ipsec sa`: los contadores `encaps` y `decaps` deben subir.
